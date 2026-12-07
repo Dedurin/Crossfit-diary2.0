@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Кроссфит Дневник — WOD, FBB, 1ПМ</title>
+<meta name="description" content="Дневник тренировок по кроссфиту и функциональному бодибилдингу: WOD-комплексы, интервальный таймер, расчёт 1ПМ и рабочих весов, календарь посещений и прогресс.">
+<meta name="author" content="Dedurin A.V">
+
+<!-- ===== PWA ===== -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Кроссфит Дневник">
+<meta name="msapplication-TileColor" content="#0f0f0f">
+
+<!-- ===== iOS / Safari ===== -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Дневник">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+
+<!-- ===== Иконки ===== -->
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMGYwZiIgcng9Ijk2Ii8+PHJlY3QgeD0iNjQiIHk9IjIyNCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iIzU1NSIvPjxyZWN0IHg9IjExMiIgeT0iMTkyIiB3aWR0aD0iMzIiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzg4OCIvPjxyZWN0IHg9IjE0NCIgeT0iMjQwIiB3aWR0aD0iMjI0IiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjM2OCIgeT0iMTkyIiB3aWR0aD0iMzIiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzg4OCIvPjxyZWN0IHg9IjQwMCIgeT0iMjI0IiB3aWR0aD0iNDgiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjNTU1Ii8+PHJlY3QgeD0iOTYiIHk9IjIwOCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTIiIGZpbGw9IiNjYzAwMDAiLz48cmVjdCB4PSIzNTIiIHk9IjIwOCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTIiIGZpbGw9IiNjYzAwMDAiLz48L3N2Zz4=">
+
+<!-- ===== Библиотеки ===== -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* ===== PWA / установка ===== */
+@media (display-mode: standalone) {
+  body {
+    padding-top: calc(env(safe-area-inset-top) + 14px);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
+  }
+}
+.btn-install { border-top: 3px solid #4caf50; }
+.btn-install .menu-title { color: #a5d6a7; }
+.install-hint { font-size: 11px; color: #888; margin-top: 6px; text-transform: none; letter-spacing: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0f0f0f 0%, #000000 100%); min-height: 100vh; padding: 20px; color: #e0e0e0; transition: background .6s ease; }
+.hidden { display: none !important; }
+.container, .dashboard-wrapper, .auth-wrapper { max-width: 900px; margin: 0 auto; }
+.auth-wrapper { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 40px); }
+body.timer-active.phase-warmup { background: linear-gradient(135deg, #5c3a1e 0%, #2e1d0f 100%) !important; }
+body.timer-active.phase-work { background: linear-gradient(135deg, #5a0000 0%, #2a0000 100%) !important; }
+body.timer-active.phase-rest { background: linear-gradient(135deg, #1a2e25 0%, #0a1510 100%) !important; }
+body.timer-active.phase-done { background: linear-gradient(135deg, #2c3034 0%, #151719 100%) !important; animation: victoryPulse 3s ease-in-out infinite; }
+body.timer-active.phase-stopped { background: linear-gradient(135deg, #111111 0%, #000000 100%) !important; }
+@keyframes victoryPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.1); } }
+.card, .auth-box { background: rgba(20, 20, 20, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); margin-bottom: 18px; }
+.auth-box { max-width: 420px; padding: 35px; position: relative; }
+.card h3, .auth-box h1 { font-size: 15px; margin-bottom: 14px; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.auth-box h1 { font-size: 26px; text-align: center; margin-bottom: 25px; color: #fff; text-shadow: 0 0 15px rgba(255,0,0,0.3); }
+.auth-signature { text-align: center; margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 13px; color: #666; letter-spacing: 0.5px; user-select: none; }
+.auth-box label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.auth-box input[type="text"], .auth-box input[type="password"], .auth-box input[type="email"], .auth-box input[type="date"], .auth-box input[type="number"], .auth-box select { width: 100%; padding: 12px 14px; border: 1px solid #444; border-radius: 8px; font-size: 15px; font-family: inherit; background: rgba(0, 0, 0, 0.6); color: #ffffff !important; margin-bottom: 14px; transition: all 0.2s; }
+.auth-box input:focus, .auth-box select:focus { outline: none; border-color: #ff0000; background: rgba(0, 0, 0, 0.8); box-shadow: 0 0 10px rgba(255, 0, 0, 0.2); }
+.auth-box input::placeholder { color: #666; }
+.auth-box select option { background: #1a1a1a; color: #ffffff; }
+.header { background: rgba(20, 20, 20, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); padding: 16px 20px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+.header h1 { font-size: 20px; color: #fff; margin: 0; font-weight: 700; }
+.back-btn, .icon-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #ccc; transition: .2s; }
+.back-btn:hover, .icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.icon-btn.active { background: rgba(255,255,255,0.1); color: #fff; }
+.logout-btn { background: linear-gradient(135deg, #cc0000 0%, #880000 100%); border: 1px solid #ff0000; color: white; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: #888; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+.field input, .field select, .field textarea { width: 100%; padding: 12px; border: 1px solid #333; border-radius: 8px; font-size: 15px; background: rgba(0, 0, 0, 0.4); color: #fff; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #ff0000; }
+.btn { border: none; border-radius: 8px; padding: 14px 20px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: .2s; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.2); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, #cc0000 0%, #880000 100%); border: 1px solid #ff0000; }
+.btn-green { background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%); border: 1px solid #2e7d32; }
+.btn-red { background: linear-gradient(135deg, #cc0000 0%, #880000 100%); border: 1px solid #ff0000; }
+.btn-blue { background: linear-gradient(135deg, #444 0%, #222 100%); border: 1px solid #666; }
+.btn-gray { background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%); border: 1px solid #444; color: #ccc; }
+.btn-orange { background: linear-gradient(135deg, #b35900 0%, #6b3400 100%); border: 1px solid #ff8c00; }
+.btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 6px; width: auto; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.message-box { padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-size: 14px; display: none; border: 1px solid; }
+.message-box.error { background: rgba(255, 0, 0, 0.1); color: #ff4444; border-color: #ff0000; display: block; }
+.message-box.success { background: rgba(76, 175, 80, 0.15); color: #4caf50; border-color: #4caf50; display: block; }
+.toggle-link { text-align: center; margin-top: 16px; color: #ff0000; cursor: pointer; text-decoration: underline; font-size: 14px; font-weight: 600; }
+.user-info h2 { color: #fff; font-size: 20px; margin-bottom: 4px; font-weight: 700; }
+.user-info p { color: #888; font-size: 14px; }
+.menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.menu-btn { background: rgba(30, 30, 30, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 30px 20px; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 160px; color: inherit; }
+.menu-btn:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, 0.2); box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255, 0, 0, 0.1); }
+.menu-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+.menu-title { color: #fff; font-size: 15px; font-weight: 700; text-transform: uppercase; }
+.btn-scan { border-top: 3px solid #888; } .btn-workout { border-top: 3px solid #ff0000; } .btn-timer { border-top: 3px solid #ccc; }
+.btn-calendar { border-top: 3px solid #666; } .btn-progress { border-top: 3px solid #444; } .btn-profile { border-top: 3px solid #999; }
+.btn-fbb { border-top: 3px solid #607d8b; } .btn-feedback { border-top: 3px solid #795548; }
+.toast { position: fixed; top: 20px; right: 20px; background: rgba(20, 20, 20, 0.95); border: 1px solid #4caf50; color: #fff; padding: 16px 22px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); max-width: 340px; z-index: 3000; display: none; animation: slideIn .3s; }
+.toast.show { display: block; } .toast.error { border-color: #ff0000; background: rgba(255, 0, 0, 0.1); color: #ff4444; }
+@keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.wod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.wod-card { background: rgba(25, 25, 25, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.wod-card:hover { transform: translateY(-4px); border-color: rgba(255,0,0,0.4); box-shadow: 0 10px 30px rgba(255,0,0,0.15); }
+.wod-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #cc0000, #ff4444); }
+.wod-card .wod-name { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; text-transform: uppercase; }
+.wod-card .wod-format { display: inline-block; background: rgba(255,0,0,0.15); color: #ff6666; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+.wod-card .wod-desc { font-size: 13px; color: #aaa; line-height: 1.5; }
+.wod-card .wod-count { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.1); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+.modal-overlay.show { display: flex; }
+.modal { background: rgba(20, 20, 20, 0.98); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 25px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal h3 { margin-bottom: 16px; color: #fff; font-size: 20px; }
+.wod-detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.wod-detail-header .name { font-size: 24px; font-weight: 800; color: #fff; text-transform: uppercase; }
+.wod-detail-header .format { background: rgba(255,0,0,0.2); color: #ff6666; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.wod-exercises { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 14px; margin: 14px 0; }
+.wod-exercise-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+.wod-exercise-item:last-child { border-bottom: none; }
+.wod-exercise-item .ex-name { color: #ddd; }
+.wod-exercise-item .ex-reps { color: #ff6666; font-weight: 700; }
+.wod-notes { background: rgba(255,152,0,0.08); border-left: 3px solid #ff9800; padding: 12px; border-radius: 6px; margin: 14px 0; font-size: 13px; color: #ffb74d; line-height: 1.6; }
+.wod-notes strong { color: #ffcc80; }
+.wod-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.wod-stat-card { background: linear-gradient(135deg, #2a2a2a 0%, #111 100%); border: 1px solid rgba(255,255,255,0.1); padding: 16px; border-radius: 10px; text-align: center; }
+.wod-stat-card .val { font-size: 28px; font-weight: 800; color: #ff0000; }
+.wod-stat-card .lbl { font-size: 11px; color: #888; text-transform: uppercase; margin-top: 4px; }
+.wod-history-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.wod-history-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+.wod-history-item .wod-name { font-weight: 700; color: #fff; font-size: 14px; }
+.wod-history-item .wod-meta { font-size: 12px; color: #888; }
+.wod-history-item .wod-result { font-weight: 700; color: #ff6666; font-size: 14px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.field-combo { display: flex; gap: 6px; align-items: stretch; }
+.field-combo input { flex: 1; padding: 12px; border: 1px solid #333; border-radius: 8px; font-size: 16px; background: #1a1a1a; color: #e0e0e0; text-align: center; font-weight: 700; }
+.field-combo select { width: 72px; padding: 10px 6px; border: 1px solid #333; border-radius: 8px; font-size: 13px; background: #1a1a1a; font-weight: 700; color: #aaa; }
+.display-switcher { display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 6px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+.display-switcher button { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; color: rgba(255,255,255,0.4); }
+.display-switcher button.active { background: rgba(255,255,255,0.1); color: #fff; }
+.phase-label { font-size: 28px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase; color: #e0e0e0; margin-bottom: 10px; text-align: center; }
+.phase-info { font-size: 15px; color: #aaa; font-weight: 700; text-align: center; background: rgba(0,0,0,0.5); padding: 8px 16px; border-radius: 8px; display: inline-block; }
+.phase-info-wrap { text-align: center; }
+.digital-display { text-align: center; }
+.digital-time-wrap { position: relative; width: 300px; height: 300px; margin: 20px auto; }
+.progress-ring { transform: rotate(-90deg); width: 100%; height: 100%; }
+.progress-ring circle { fill: none; stroke-linecap: round; }
+.progress-ring .bg { stroke: rgba(255,255,255,0.05); stroke-width: 16; }
+.progress-ring .fg { stroke: #e0e0e0; stroke-width: 16; transition: stroke-dashoffset .2s linear; }
+.digital-time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.digital-time .t { font-size: 84px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; }
+.digital-time .sub { font-size: 14px; color: #aaa; margin-top: 12px; font-weight: 700; background: rgba(0,0,0,0.5); padding: 6px 14px; border-radius: 8px; }
+.analog-display { text-align: center; }
+.analog-clock-wrap { position: relative; width: 320px; height: 320px; margin: 20px auto; }
+.analog-clock { width: 100%; height: 100%; }
+.analog-center-time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.analog-center-time .t { font-size: 42px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); }
+.analog-center-time .sub { font-size: 12px; color: #aaa; margin-top: 8px; font-weight: 700; text-transform: uppercase; }
+.counters { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.counter { text-align: center; background: rgba(0,0,0,0.5); padding: 12px 18px; border-radius: 10px; min-width: 100px; border: 1px solid rgba(255,255,255,0.05); }
+.counter .v { font-size: 26px; font-weight: 900; color: #fff; }
+.counter .k { font-size: 10px; color: #888; text-transform: uppercase; margin-top: 4px; font-weight: 700; }
+.timer-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
+.timer-btn { border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 18px 10px; font-size: 15px; font-weight: 800; cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.timer-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.2); }
+.timer-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.timer-btn .icon { font-size: 24px; } .timer-btn .text { font-size: 11px; }
+.btn-start { background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%); border-color: #2e7d32; }
+.btn-pause { background: linear-gradient(135deg, #8a5a00 0%, #4d3200 100%); border-color: #b37400; }
+.btn-reset { background: linear-gradient(135deg, #37474f 0%, #263238 100%); border-color: #455a64; }
+.btn-stop { background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%); border-color: #b71c1c; }
+.summary { text-align: center; }
+.summary .big { font-size: 56px; font-weight: 900; color: #4caf50; }
+.summary p { color: #888; margin: 6px 0; font-weight: 600; }
+.summary .row { display: flex; justify-content: space-around; margin: 18px 0; flex-wrap: wrap; gap: 10px; }
+.hint { font-size: 12px; color: #666; text-align: center; margin-top: 12px; }
+.flash-overlay { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9999; transition: opacity 0.15s; }
+.flash-overlay.active { opacity: 0.15; }
+.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.status-card { background: linear-gradient(135deg, #2a2a2a 0%, #111 100%); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 18px; border-radius: 10px; text-align: center; }
+.status-card .val { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+.status-card .lbl { font-size: 11px; color: #888; text-transform: uppercase; }
+.workout-success-btn { width: 100%; padding: 16px; border: 1px solid #ff0000; border-radius: 10px; background: linear-gradient(135deg, #cc0000 0%, #880000 100%); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; text-transform: uppercase; }
+.buy-sub-btn { width: 100%; padding: 12px; border: 1px solid #2e7d32; border-radius: 10px; background: linear-gradient(135deg, #1b5e20 0%, #0d3311 100%); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 16px; text-transform: uppercase; }
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.cal-nav button { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 18px; color: #fff; }
+.cal-title { font-size: 18px; font-weight: 700; color: #fff; user-select: none; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-day-name { text-align: center; font-size: 12px; font-weight: 700; color: #666; padding: 8px 0; }
+.cal-day { aspect-ratio: 1; background: rgba(255,255,255,0.03); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 1px solid rgba(255,255,255,0.05); color: #ccc; position: relative; }
+.cal-day.today { border-color: #ff0000; color: #fff; font-weight: 800; }
+.cal-day.visited { background: #ffffff !important; color: #000000 !important; font-weight: 800; }
+.cal-day.visited::after { content: '✓'; position: absolute; top: 4px; right: 6px; font-size: 10px; color: #ff0000; font-weight: 800; }
+.cal-day.editable { cursor: pointer; border: 1px dashed #ff0000 !important; }
+.cal-day.editable:hover { background: rgba(255,0,0,0.15) !important; }
+.sub-type-selector { display: flex; gap: 10px; }
+.sub-type-btn { flex: 1; padding: 12px; border: 1px solid #333; border-radius: 8px; background: rgba(0,0,0,0.3); font-size: 15px; font-weight: 600; cursor: pointer; color: #888; }
+.sub-type-btn.active { border-color: #ff0000; background: rgba(255, 0, 0, 0.1); color: #ff0000; }
+.sub-list { display: flex; flex-direction: column; gap: 10px; }
+.sub-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sub-item .title { font-weight: 700; color: #fff; }
+.sub-item .meta { font-size: 13px; color: #888; }
+.badge { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.badge.active { background: rgba(76, 175, 80, 0.2); color: #4caf50; border: 1px solid #4caf50; }
+.badge.used { background: rgba(255, 152, 0, 0.2); color: #ff9800; border: 1px solid #ff9800; }
+.badge.expired { background: rgba(255,255,255,0.1); color: #888; border: 1px solid #555; }
+.max-table { width: 100%; border-collapse: collapse; }
+.max-table th, .max-table td { padding: 10px; text-align: left; border-bottom: 1px solid #333; font-size: 14px; color: #ccc; }
+.max-table th { background: rgba(255,255,255,0.03); color: #888; font-size: 12px; text-transform: uppercase; }
+.max-table td input { width: 100%; padding: 8px; border: 1px solid #333; border-radius: 6px; font-size: 15px; text-align: center; background: rgba(0,0,0,0.3); color: #fff; }
+.max-table td input:focus { outline: none; border-color: #ff0000; }
+.pct-result { background: linear-gradient(135deg, #333 0%, #111 100%); border: 1px solid #555; color: #fff; padding: 20px; border-radius: 10px; text-align: center; margin-top: 10px; display: none; }
+.pct-result .val { font-size: 42px; font-weight: 800; color: #ff0000; }
+.pct-result .lbl { font-size: 14px; color: #888; }
+.metric-toggle { cursor: pointer; padding: 6px 12px; border-radius: 20px; border: 1px solid #444; font-size: 12px; color: #ccc; transition: .2s; }
+.metric-toggle.active { background: #1e293b; border-color: #10b981; }
+.card-hover { transition: transform 0.2s; }
+.card-hover:hover { transform: translateY(-2px); }
+.edit-mode-banner { background: rgba(255,0,0,0.1); border: 1px solid #ff0000; color: #ff6666; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.progress-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.progress-tab { flex: 1; min-width: 120px; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #888; font-weight: 600; cursor: pointer; text-align: center; font-size: 13px; }
+.progress-tab.active { background: rgba(255,0,0,0.15); border-color: #ff0000; color: #fff; }
+.progress-section { display: none; }
+.progress-section.active { display: block; }
+.time-entry { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.time-entry .te-name { font-weight: 700; color: #fff; font-size: 14px; }
+.time-entry .te-meta { font-size: 12px; color: #888; }
+.time-entry .te-result { font-weight: 700; color: #4caf50; font-size: 14px; }
+.weight-entry { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.weight-entry .we-name { font-weight: 700; color: #fff; font-size: 14px; }
+.weight-entry .we-val { font-weight: 700; color: #ff0000; font-size: 18px; }
+.weight-entry .we-date { font-size: 12px; color: #888; }
+.feedback-form textarea { width: 100%; min-height: 120px; padding: 12px; border: 1px solid #333; border-radius: 8px; font-size: 14px; background: rgba(0,0,0,0.4); color: #fff; font-family: inherit; resize: vertical; }
+.feedback-form textarea:focus { outline: none; border-color: #ff0000; }
+.fav-counter { background: rgba(255, 0, 0, 0.15); border: 1px solid #ff0000; color: #ff6666; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.search-box { background: rgba(20, 20, 20, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 16px; margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
+.search-box input { flex: 1; padding: 12px 16px; background: rgba(0, 0, 0, 0.4); border: 1px solid #333; border-radius: 8px; font-size: 15px; color: #fff; }
+.search-box input:focus { outline: none; border-color: #ff0000; }
+.search-box input::placeholder { color: #666; }
+.muscle-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.muscle-tab { background: rgba(30, 30, 30, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 14px 10px; cursor: pointer; transition: all 0.3s; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.muscle-tab:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+.muscle-tab.active { background: rgba(204, 0, 0, 0.15); border-color: #ff0000; box-shadow: 0 0 20px rgba(255, 0, 0, 0.2); }
+.muscle-tab .icon { font-size: 28px; }
+.muscle-tab .name { color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.muscle-tab .count { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.1); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+.muscle-tab.active .count { background: #ff0000; }
+.exercise-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.exercise-card { background: rgba(25, 25, 25, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.exercise-card:hover { transform: translateY(-3px); border-color: rgba(255,0,0,0.4); box-shadow: 0 10px 30px rgba(255,0,0,0.15); }
+.exercise-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #cc0000, #ff4444); }
+.exercise-card .fav-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: .2s; z-index: 2; }
+.exercise-card .fav-btn:hover { background: rgba(255,0,0,0.2); border-color: #ff0000; }
+.exercise-card .fav-btn.active { background: #ff0000; border-color: #ff0000; }
+.exercise-card .ex-name { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; padding-right: 36px; }
+.exercise-card .ex-name-en { font-size: 12px; color: #888; font-style: italic; margin-bottom: 10px; }
+.exercise-card .ex-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.exercise-card .tag { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.tag-muscle { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+.tag-equip { background: rgba(255, 152, 0, 0.2); color: #ffb74d; }
+.tag-diff { background: rgba(76, 175, 80, 0.2); color: #81c784; }
+.tag-diff.medium { background: rgba(255, 193, 7, 0.2); color: #ffd54f; }
+.tag-diff.hard { background: rgba(244, 67, 54, 0.2); color: #ef5350; }
+.exercise-card .ex-desc { font-size: 12px; color: #aaa; line-height: 1.5; }
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.modal-header .name { font-size: 22px; font-weight: 800; color: #fff; text-transform: uppercase; }
+.modal-header .name-en { font-size: 14px; color: #888; font-style: italic; margin-top: 4px; }
+.modal-close { background: none; border: none; color: #888; font-size: 32px; cursor: pointer; line-height: 1; padding: 0 4px; }
+.modal-close:hover { color: #fff; }
+.modal-section { margin-bottom: 18px; }
+.modal-section h4 { font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 700; }
+.modal-section p { color: #ccc; line-height: 1.6; font-size: 14px; }
+.modal-section ul { list-style: none; padding: 0; }
+.modal-section ul li { color: #ccc; padding: 6px 0 6px 20px; position: relative; font-size: 14px; line-height: 1.5; }
+.modal-section ul li::before { content: '▸'; position: absolute; left: 0; color: #ff0000; font-weight: 700; }
+.modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.modal-tags .tag { font-size: 12px; padding: 5px 12px; }
+.stats-bar { background: rgba(20, 20, 20, 0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin-bottom: 18px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; }
+.stat-item { text-align: center; }
+.stat-item .val { font-size: 24px; font-weight: 800; color: #ff0000; }
+.stat-item .lbl { font-size: 11px; color: #888; text-transform: uppercase; }
+.empty-state { text-align: center; padding: 40px 20px; color: #666; grid-column: 1/-1; }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.week-switcher { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.week-btn { flex: 1; min-width: 120px; padding: 12px; background: rgba(30,30,30,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; color: #aaa; font-weight: 700; cursor: pointer; transition: .2s; font-size: 13px; text-transform: uppercase; }
+.week-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+.week-btn.active { background: rgba(204,0,0,0.15); border-color: #ff0000; color: #fff; box-shadow: 0 0 15px rgba(255,0,0,0.2); }
+.program-day { background: rgba(25,25,25,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.program-day .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid rgba(255,0,0,0.3); flex-wrap: wrap; gap: 8px; }
+.program-day .day-title { font-size: 18px; font-weight: 800; color: #fff; text-transform: uppercase; }
+.program-day .day-focus { font-size: 12px; color: #ff6666; background: rgba(255,0,0,0.1); padding: 4px 10px; border-radius: 4px; font-weight: 600; }
+.program-exercise { display: flex; justify-content: space-between; align-items: center; padding: 12px; margin-bottom: 8px; background: rgba(0,0,0,0.3); border-radius: 8px; border-left: 3px solid #ff0000; cursor: pointer; transition: .2s; }
+.program-exercise:hover { background: rgba(255,0,0,0.08); transform: translateX(4px); }
+.program-exercise .pe-name { font-weight: 700; color: #fff; font-size: 14px; }
+.program-exercise .pe-sets { color: #ff6666; font-weight: 700; font-size: 14px; white-space: nowrap; margin-left: 10px; }
+.program-exercise .pe-note { font-size: 12px; color: #888; margin-top: 4px; font-style: italic; }
+.program-notes { background: rgba(255,152,0,0.08); border-left: 3px solid #ff9800; padding: 12px; border-radius: 6px; margin-top: 14px; font-size: 13px; color: #ffb74d; line-height: 1.6; }
+.program-notes strong { color: #ffcc80; }
+.program-intro { background: rgba(79,70,229,0.1); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; padding: 18px; margin-bottom: 18px; font-size: 14px; color: #a5b4fc; line-height: 1.7; }
+.program-intro h3 { color: #fff; margin-bottom: 10px; font-size: 16px; }
+.program-intro ul { margin-left: 20px; margin-top: 8px; }
+.program-intro li { margin-bottom: 4px; }
+.sub-choice-modal { text-align: center; }
+.sub-choice-modal h3 { font-size: 20px; margin-bottom: 8px; }
+.sub-choice-modal p { color: #aaa; font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
+.sub-choice-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.sub-choice-card { background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; cursor: pointer; transition: all 0.2s; }
+.sub-choice-card:hover { border-color: #ff0000; background: rgba(255,0,0,0.05); transform: translateY(-2px); }
+.sub-choice-card .big { font-size: 36px; font-weight: 900; color: #ff0000; margin-bottom: 4px; }
+.sub-choice-card .lbl { font-size: 13px; color: #ccc; text-transform: uppercase; letter-spacing: 1px; }
+.sub-choice-card .price { font-size: 12px; color: #888; margin-top: 8px; }
+@media (max-width: 768px) {
+body { padding: 12px; }
+.header { flex-direction: column; text-align: center; }
+.menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.menu-btn { padding: 22px 12px; min-height: 140px; }
+.menu-icon { font-size: 38px; } .menu-title { font-size: 13px; }
+.digital-time-wrap { width: 260px; height: 260px; }
+.digital-time .t { font-size: 68px; }
+.analog-clock-wrap { width: 280px; height: 280px; }
+.analog-center-time .t { font-size: 36px; }
+.timer-controls { grid-template-columns: repeat(2, 1fr); }
+.phase-label { font-size: 22px; }
+.wod-grid { grid-template-columns: 1fr; }
+.exercise-grid { grid-template-columns: 1fr; }
+.muscle-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) { .menu-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<!-- ЭКРАН 1: АВТОРИЗАЦИЯ -->
+<div class="screen auth-wrapper" id="authScreen">
+<div class="auth-box">
+<h1 id="formTitle">ВХОД В СИСТЕМУ</h1>
+<div class="message-box" id="authMessage"></div>
+<form id="loginForm">
+<label for="loginUsername">Логин</label>
+<input type="text" id="loginUsername" placeholder="Введите логин" required>
+<label for="loginPassword">Пароль</label>
+<input type="password" id="loginPassword" placeholder="Введите пароль" required>
+<button type="submit" class="btn btn-primary">Войти</button>
+</form>
+<form id="registerForm" class="hidden">
+<label for="regFirstName">Имя</label>
+<input type="text" id="regFirstName" placeholder="Ваше имя" required>
+<label for="regLastName">Фамилия</label>
+<input type="text" id="regLastName" placeholder="Ваша фамилия" required>
+<label for="regGender">Пол</label>
+<select id="regGender" required><option value="">— Выберите пол —</option><option value="male">Мужской</option><option value="female">Женский</option></select>
+<label for="regBirthDate">Дата рождения</label>
+<input type="date" id="regBirthDate" required>
+<label for="regUsername">Логин</label>
+<input type="text" id="regUsername" placeholder="Придумайте логин" required>
+<label for="regPassword">Пароль</label>
+<input type="password" id="regPassword" placeholder="Мин. 4 символа" required>
+<button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+</form>
+<div class="toggle-link" id="toggleLink">Нет аккаунта? Зарегистрироваться</div>
+<div class="auth-signature">Dedurin A.V</div>
+</div>
+</div>
+<!-- ЭКРАН 2: ГЛАВНОЕ МЕНЮ -->
+<div class="screen dashboard-wrapper hidden" id="dashboardScreen">
+<div class="header">
+<div class="user-info"><h2>👋 ПРИВЕТ, <span id="dashboardUsername">СПОРТСМЕН</span></h2><p id="currentDate"></p></div>
+<button class="logout-btn" id="logoutBtn">ВЫЙТИ</button>
+</div>
+<div class="menu-grid">
+  <button class="menu-btn btn-install hidden" id="installBtn">
+  <span class="menu-icon">📲</span>
+  <span class="menu-title">Установить на телефон</span>
+  <span class="install-hint" id="installHint">Работает без интернета</span>
+</button>
+<button class="menu-btn btn-scan" onclick="showToast('📷 Сканирование будет доступно скоро', true)"><span class="menu-icon">📷</span><span class="menu-title">Сканирование от тренера</span></button>
+<button class="menu-btn btn-workout" onclick="showScreen('wodScreen'); WODApp.renderList();"><span class="menu-icon">🏋️</span><span class="menu-title">Кроссфит тренировка</span></button>
+<button class="menu-btn btn-fbb" onclick="showScreen('fbbScreen')"><span class="menu-icon">💪</span><span class="menu-title">Функциональный бодибилдинг</span></button>
+<button class="menu-btn btn-timer" onclick="showScreen('timerScreen'); TimerApp.init();"><span class="menu-icon">⏱️</span><span class="menu-title">Интервальный таймер</span></button>
+<button class="menu-btn btn-calendar" onclick="showScreen('calendarScreen'); CalendarApp.init();"><span class="menu-icon">📅</span><span class="menu-title">Календарь</span></button>
+<button class="menu-btn btn-progress" onclick="showScreen('progressScreen'); ProgressApp.init();"><span class="menu-icon">📈</span><span class="menu-title">Прогресс спортсмена</span></button>
+<button class="menu-btn btn-profile" onclick="showScreen('profileScreen'); ProfileApp.load();"><span class="menu-icon">👤</span><span class="menu-title">Профиль спортсмена</span></button>
+<button class="menu-btn btn-feedback" onclick="showScreen('feedbackScreen')"><span class="menu-icon">💬</span><span class="menu-title">Рекомендации</span></button>
+</div>
+</div>
+<!-- ЭКРАН 3: КРОССФИТ ТРЕНИРОВКИ (WOD) -->
+<div class="screen container hidden" id="wodScreen">
+<div class="header">
+<button class="back-btn" onclick="showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>🏋️ КРОССФИТ WOD</h1><div></div>
+</div>
+<div class="card">
+<h3>💡 ЛЕГЕНДАРНЫЕ КОМПЛЕКСЫ</h3>
+<p style="font-size:13px; color:#888; margin-bottom:14px; line-height:1.5;">Выберите комплекс, чтобы посмотреть описание и запустить таймер с готовыми параметрами. Все результаты сохраняются в прогрессе.</p>
+<div class="wod-grid" id="wodGrid"></div>
+</div>
+<div class="card">
+<h3>📊 МОЯ ИСТОРИЯ WOD</h3>
+<div class="wod-history-list" id="wodHistoryList"><p style="color:#888;text-align:center;">Пока нет выполненных комплексов</p></div>
+</div>
+</div>
+<!-- МОДАЛКА ДЕТАЛЕЙ WOD -->
+<div class="modal-overlay" id="wodDetailModal">
+<div class="modal">
+<div class="wod-detail-header">
+<div class="name" id="wodDetailName">—</div>
+<div class="format" id="wodDetailFormat">—</div>
+</div>
+<p style="color:#ccc; line-height:1.6; margin-bottom:14px;" id="wodDetailDesc"></p>
+<div class="wod-exercises" id="wodDetailExercises"></div>
+<div class="wod-notes hidden" id="wodDetailNotes"></div>
+<div class="btn-row" style="margin-top:20px;">
+<button class="btn btn-green" onclick="WODApp.launchTimer()">▶ ЗАПУСТИТЬ ТАЙМЕР</button>
+<button class="btn btn-gray" onclick="WODApp.closeDetail()">ЗАКРЫТЬ</button>
+</div>
+</div>
+</div>
+<!-- ЭКРАН 4: ТАЙМЕР -->
+<div class="screen container hidden" id="timerScreen">
+<div class="header">
+<button class="back-btn" onclick="TimerApp.exit(); showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>⏱️ ИНТЕРВАЛЬНЫЙ ТАЙМЕР</h1>
+<button class="icon-btn active" id="soundBtn" title="Звук">🔊</button>
+</div>
+<div class="card" id="setupCard">
+<h3>⚙️ Параметры тренировки</h3>
+<div class="settings-grid">
+<div class="field"><label>💪 Работа</label><div class="field-combo"><input type="number" id="workValue" value="1" min="1" max="3600"><select id="workUnit"><option value="min">мин</option><option value="sec">сек</option></select></div></div>
+<div class="field"><label>😴 Отдых</label><div class="field-combo"><input type="number" id="restValue" value="30" min="0" max="3600"><select id="restUnit"><option value="min">мин</option><option value="sec" selected>сек</option></select></div></div>
+<div class="field"><label>🔁 Раундов</label><input type="number" id="rounds" value="8" min="1" max="100"></div>
+<div class="field"><label>🔥 Приготовиться (сек)</label><input type="number" id="warmup" value="10" min="0" max="60"></div>
+</div>
+<div class="hint">💡 Можно выбрать минуты или секунды для работы и отдыха отдельно</div>
+</div>
+<div class="card" style="background:transparent; box-shadow:none; border:none;">
+<div class="display-switcher">
+<button id="switchDigital" class="active" onclick="TimerApp.switchDisplay('digital')">🔢 Цифровой</button>
+<button id="switchAnalog" onclick="TimerApp.switchDisplay('analog')">🕐 Аналоговый</button>
+</div>
+<div id="digitalDisplay" class="digital-display">
+<div class="phase-label" id="phaseLabel">ГОТОВ К СТАРТУ</div>
+<div class="phase-info-wrap"><div class="phase-info" id="phaseInfo">Нажмите СТАРТ</div></div>
+<div class="digital-time-wrap">
+<svg class="progress-ring" viewBox="0 0 300 300"><circle class="bg" cx="150" cy="150" r="130"></circle><circle class="fg" id="ringFg" cx="150" cy="150" r="130" stroke-dasharray="816.8" stroke-dashoffset="0"></circle></svg>
+<div class="digital-time"><div class="t" id="timeText">01:00</div><div class="sub" id="roundText">Раунд 0 / 8</div></div>
+</div>
+<div class="counters">
+<div class="counter"><div class="v" id="cTotal">00:00</div><div class="k">Всего</div></div>
+<div class="counter"><div class="v" id="cElapsed">00:00</div><div class="k">Прошло</div></div>
+<div class="counter"><div class="v" id="cLeft">00:00</div><div class="k">Осталось</div></div>
+<div class="counter hidden" id="roundsCounter"><div class="v" id="cRounds">0</div><div class="k">Раундов</div></div>
+</div>
+<div class="timer-controls">
+<button class="timer-btn btn-start" id="startBtn"><span class="icon">▶</span><span class="text">Старт</span></button>
+<button class="timer-btn btn-pause" id="pauseBtn"><span class="icon">⏸</span><span class="text">Пауза</span></button>
+<button class="timer-btn btn-reset" id="resetBtn"><span class="icon">↺</span><span class="text">Сброс</span></button>
+<button class="timer-btn btn-stop" id="stopBtn"><span class="icon">⏹</span><span class="text">Стоп</span></button>
+</div>
+</div>
+<div id="analogDisplay" class="analog-display hidden">
+<div class="phase-label" id="phaseLabelA">ГОТОВ К СТАРТУ</div>
+<div class="phase-info-wrap"><div class="phase-info" id="phaseInfoA">Нажмите СТАРТ</div></div>
+<div class="analog-clock-wrap">
+<svg class="analog-clock" viewBox="0 0 320 320" id="analogClock">
+<defs>
+<radialGradient id="clockBg"><stop offset="0%" stop-color="rgba(255,255,255,0.05)"/><stop offset="100%" stop-color="rgba(0,0,0,0.5)"/></radialGradient>
+</defs>
+<circle cx="160" cy="160" r="150" fill="url(#clockBg)" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+<circle cx="160" cy="160" r="135" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<g id="clockTicks"></g>
+<text x="160" y="50" text-anchor="middle" fill="#888" font-size="22" font-weight="900">12</text>
+<text x="275" y="168" text-anchor="middle" fill="#888" font-size="22" font-weight="900">3</text>
+<text x="160" y="285" text-anchor="middle" fill="#888" font-size="22" font-weight="900">6</text>
+<text x="45" y="168" text-anchor="middle" fill="#888" font-size="22" font-weight="900">9</text>
+<line id="analogHand" x1="160" y1="160" x2="160" y2="45" stroke="#cc0000" stroke-width="5" stroke-linecap="round" style="filter: drop-shadow(0 0 8px currentColor);"/>
+<circle cx="160" cy="160" r="12" fill="#333" stroke="#555" stroke-width="2"/>
+<circle cx="160" cy="160" r="6" fill="#888"/>
+</svg>
+<div class="analog-center-time">
+<div class="t" id="timeTextA">01:00</div>
+<div class="sub" id="roundTextA">Раунд 0 / 8</div>
+</div>
+</div>
+<div class="counters">
+<div class="counter"><div class="v" id="cTotalA">00:00</div><div class="k">Всего</div></div>
+<div class="counter"><div class="v" id="cElapsedA">00:00</div><div class="k">Прошло</div></div>
+<div class="counter"><div class="v" id="cLeftA">00:00</div><div class="k">Осталось</div></div>
+</div>
+<div class="timer-controls">
+<button class="timer-btn btn-start" id="startBtnA"><span class="icon">▶</span><span class="text">Старт</span></button>
+<button class="timer-btn btn-pause" id="pauseBtnA"><span class="icon">⏸</span><span class="text">Пауза</span></button>
+<button class="timer-btn btn-reset" id="resetBtnA"><span class="icon">↺</span><span class="text">Сброс</span></button>
+<button class="timer-btn btn-stop" id="stopBtnA"><span class="icon">⏹</span><span class="text">Стоп</span></button>
+</div>
+</div>
+</div>
+<div class="card summary hidden" id="summaryCard">
+<h3>🏆 ТРЕНИРОВКА ЗАВЕРШЕНА</h3>
+<div class="big" id="sumTime">00:00</div>
+<p id="sumMode"></p>
+<div class="row">
+<div class="counter"><div class="v" id="sumRounds">0</div><div class="k">Раундов</div></div>
+<div class="counter"><div class="v" id="sumWork">0</div><div class="k">Работа, сек</div></div>
+<div class="counter"><div class="v" id="sumRest">0</div><div class="k">Отдых, сек</div></div>
+</div>
+<div class="btn-row">
+<button class="btn btn-green" id="againBtn">↻ ПОВТОРИТЬ</button>
+<button class="btn btn-blue" id="saveWodBtn" style="display:none;">💾 СОХРАНИТЬ В ПРОГРЕСС</button>
+</div>
+</div>
+</div>
+<!-- ЭКРАН 5: КАЛЕНДАРЬ -->
+<div class="screen container hidden" id="calendarScreen">
+<div class="header">
+<button class="back-btn" onclick="CalendarApp.exitEdit(); showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1 id="calendarTitle" style="cursor:pointer; user-select:none;">📅 КАЛЕНДАРЬ</h1>
+<div></div>
+</div>
+<div id="editBanner" class="edit-mode-banner hidden">
+<span>🔧 РЕДАКТИРОВАНИЕ: Кликайте по датам для изменения посещений</span>
+<div style="display:flex; gap:8px;">
+<button class="btn btn-blue btn-sm" onclick="CalendarApp.openSubEditModal()">⚙️ Абонемент</button>
+<button class="btn btn-gray btn-sm" onclick="CalendarApp.exitEdit()">✅ Готово</button>
+</div>
+</div>
+<div class="card" id="calendarMainCard">
+<h3>КАЛЕНДАРЬ ПОСЕЩЕНИЙ</h3>
+<button class="workout-success-btn" id="markWorkoutBtn">✅ ТРЕНИРОВКА ПРОШЛА УСПЕШНО</button>
+<button class="buy-sub-btn" id="buySubBtn">+ КУПИТЬ АБОНЕМЕНТ</button>
+<!-- БЛОК СТАТУСА АБОНЕМЕНТА (ДОБАВЛЕНО) -->
+<div class="status-grid">
+<div class="status-card">
+<div class="val" id="totalVisits">0</div>
+<div class="lbl">Всего посещений</div>
+</div>
+<div class="status-card">
+<div class="val" id="subType">—</div>
+<div class="lbl">Абонемент</div>
+</div>
+<div class="status-card">
+<div class="val" id="visitsLeft">—</div>
+<div class="lbl">Осталось</div>
+</div>
+<div class="status-card">
+<div class="val" id="usedVisits">—</div>
+<div class="lbl">Использовано</div>
+</div>
+</div>
+<div class="cal-header">
+<div class="cal-nav"><button id="prevMonth">‹</button><button id="nextMonth">›</button></div>
+<div class="cal-title" id="calTitle"></div><div></div>
+</div>
+<div class="cal-grid" id="calGrid"></div>
+</div>
+<div class="card">
+<h3>ИСТОРИЯ АБОНЕМЕНТОВ</h3>
+<div class="sub-list" id="subList"><p style="color:#888;text-align:center;">Нет абонементов</p></div>
+</div>
+</div>
+<!-- МОДАЛКА ВЫБОРА АБОНЕМЕНТА -->
+<div class="modal-overlay" id="subChoiceModal">
+<div class="modal sub-choice-modal">
+<h3>🎫 ВЫБОР АБОНЕМЕНТА</h3>
+<p>Выберите тип абонемента для активации:</p>
+<div class="sub-choice-options">
+<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(8)">
+<div class="big">8</div>
+<div class="lbl">посещений</div>
+<div class="price">Стандарт</div>
+</div>
+<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(12)">
+<div class="big">12</div>
+<div class="lbl">посещений</div>
+<div class="price">Выгодный</div>
+</div>
+</div>
+<button class="btn btn-gray" onclick="CalendarApp.closeSubChoice()">ОТМЕНА</button>
+</div>
+</div>
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ АБОНЕМЕНТА -->
+<div class="modal-overlay" id="subEditModal">
+<div class="modal">
+<h3>⚙️ Редактирование абонемента</h3>
+<div class="form-row">
+<div class="field"><label>Всего посещений</label><input type="number" id="editTotalVisits" min="1"></div>
+<div class="field"><label>Использовано</label><input type="number" id="editUsedVisits" min="0"></div>
+</div>
+<div class="form-row">
+<div class="field"><label>Дата начала</label><input type="date" id="editStartDate"></div>
+</div>
+<div class="btn-row">
+<button class="btn btn-green" onclick="CalendarApp.saveSubEdit()">💾 Сохранить</button>
+<button class="btn btn-gray" onclick="CalendarApp.closeSubEditModal()">Отмена</button>
+</div>
+</div>
+</div>
+<!-- ЭКРАН 6: ПРОГРЕСС -->
+<div class="screen container hidden" id="progressScreen">
+<div class="header">
+<button class="back-btn" onclick="showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>📊 ПРОГРЕСС ТРЕНИРОВОК</h1><div></div>
+</div>
+<div class="progress-tabs">
+<div class="progress-tab active" data-tab="overview" onclick="ProgressApp.switchTab('overview')">📊 Обзор</div>
+<div class="progress-tab" data-tab="wod" onclick="ProgressApp.switchTab('wod')">🏋️ WOD</div>
+<div class="progress-tab" data-tab="weights" onclick="ProgressApp.switchTab('weights')">🏋️ Веса</div>
+<div class="progress-tab" data-tab="time" onclick="ProgressApp.switchTab('time')">⏱️ Время</div>
+</div>
+<div class="progress-section active" id="tab-overview">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+<div class="card-hover bg-slate-800 p-4 rounded-xl border border-slate-700"><p class="text-slate-400 text-sm">Всего тренировок</p><p class="text-2xl font-bold text-blue-400 mt-1" id="progTotalWorkouts">0</p><p class="text-slate-500 text-xs mt-1">посещений</p></div>
+<div class="card-hover bg-slate-800 p-4 rounded-xl border border-slate-700"><p class="text-slate-400 text-sm">Выполнено WOD</p><p class="text-2xl font-bold text-red-400 mt-1" id="progTotalWods">0</p><p class="text-slate-500 text-xs mt-1">комплексов</p></div>
+<div class="card-hover bg-slate-800 p-4 rounded-xl border border-slate-700"><p class="text-slate-400 text-sm">Средний 1ПМ</p><p class="text-2xl font-bold text-emerald-400 mt-1" id="progAvg1RM">0 кг</p><p class="text-slate-500 text-xs mt-1">по 4 базовым</p></div>
+</div>
+<div class="card">
+<h3>🏆 ЛЮБИМЫЕ WOD</h3>
+<div id="favoriteWods" style="color:#888; text-align:center; padding:20px;">Пока нет данных</div>
+</div>
+<div class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 mb-6">
+<div class="flex items-center justify-between mb-4"><h2 class="text-xl font-semibold text-slate-200">💪 Динамика 1ПМ</h2></div>
+<div class="flex flex-wrap gap-2 mb-4">
+<div class="metric-toggle active" data-metric="squat" onclick="ProgressApp.toggleMetric(this)"><span class="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1"></span>Присед</div>
+<div class="metric-toggle active" data-metric="deadlift" onclick="ProgressApp.toggleMetric(this)"><span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1"></span>Тяга</div>
+<div class="metric-toggle active" data-metric="bench" onclick="ProgressApp.toggleMetric(this)"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>Жим</div>
+<div class="metric-toggle active" data-metric="press" onclick="ProgressApp.toggleMetric(this)"><span class="inline-block w-2 h-2 rounded-full bg-purple-500 mr-1"></span>Жим стоя</div>
+</div>
+<div style="height: 350px;"><canvas id="strengthChart"></canvas></div>
+<p class="text-xs text-slate-400 mt-3" id="currentMaxesText">* График строится на основе истории весов и текущих максимумов из профиля</p>
+</div>
+</div>
+<div class="progress-section" id="tab-wod">
+<div class="card">
+<h3>🏋️ ИСТОРИЯ WOD-ТРЕНИРОВОК</h3>
+<div id="progressWodList" class="wod-history-list"><p style="color:#888;text-align:center;">Нет данных</p></div>
+</div>
+</div>
+<div class="progress-section" id="tab-weights">
+<div class="card">
+<h3>🏋️ ПРОГРЕСС ПО ВЕСАМ (1ПМ)</h3>
+<div id="progressWeightList"></div>
+</div>
+</div>
+<div class="progress-section" id="tab-time">
+<div class="card">
+<h3>⏱️ ВРЕМЯ ТРЕНИРОВОК</h3>
+<div id="progressTimeStats" style="margin-bottom:16px;"></div>
+<div id="progressTimeList" class="wod-history-list"><p style="color:#888;text-align:center;">Нет данных</p></div>
+</div>
+</div>
+</div>
+<!-- ЭКРАН 7: ПРОФИЛЬ -->
+<div class="screen container hidden" id="profileScreen">
+<div class="header">
+<button class="back-btn" onclick="showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>👤 ПРОФИЛЬ СПОРТСМЕНА</h1><div></div>
+</div>
+<div class="card">
+<h3>📋 ЛИЧНЫЕ ДАННЫЕ</h3>
+<div class="form-row">
+<div class="field"><label>Имя</label><input type="text" id="name" placeholder="Ваше имя"></div>
+<div class="field"><label>Возраст</label><input type="number" id="age" min="10" max="100" placeholder="лет"></div>
+<div class="field"><label>Пол</label><select id="gender"><option value="">—</option><option value="male">Мужской</option><option value="female">Женский</option></select></div>
+</div>
+<div class="form-row">
+<div class="field"><label>Рост (см)</label><input type="number" id="height" min="100" max="250" placeholder="см"></div>
+<div class="field"><label>Вес (кг)</label><input type="number" id="weight" min="30" max="250" step="0.1" placeholder="кг"></div>
+<div class="field"><label>Дата замера</label><input type="date" id="measureDate"></div>
+</div>
+</div>
+<div class="card">
+<h3>🏋️ СИЛОВЫЕ МАКСИМУМЫ (1ПМ)</h3>
+<table class="max-table">
+<thead><tr><th>УПРАЖНЕНИЕ</th><th style="width:140px">1ПМ, КГ</th><th style="width:120px">ДАТА</th></tr></thead>
+<tbody>
+<tr><td>Присед со штангой на спине</td><td><input type="number" data-ex="backSquat" min="0" step="0.5"></td><td><input type="date" data-ex-date="backSquat"></td></tr>
+<tr><td>Фронтальный присед</td><td><input type="number" data-ex="frontSquat" min="0" step="0.5"></td><td><input type="date" data-ex-date="frontSquat"></td></tr>
+<tr><td>Становая тяга</td><td><input type="number" data-ex="deadlift" min="0" step="0.5"></td><td><input type="date" data-ex-date="deadlift"></td></tr>
+<tr><td>Жим лёжа</td><td><input type="number" data-ex="benchPress" min="0" step="0.5"></td><td><input type="date" data-ex-date="benchPress"></td></tr>
+<tr><td>Жим стоя</td><td><input type="number" data-ex="ohp" min="0" step="0.5"></td><td><input type="date" data-ex-date="ohp"></td></tr>
+<tr><td>Рывок</td><td><input type="number" data-ex="snatch" min="0" step="0.5"></td><td><input type="date" data-ex-date="snatch"></td></tr>
+<tr><td>Толчок</td><td><input type="number" data-ex="cj" min="0" step="0.5"></td><td><input type="date" data-ex-date="cj"></td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3>🎯 КАЛЬКУЛЯТОР РАБОЧИХ ВЕСОВ (% ОТ 1ПМ)</h3>
+<div class="form-row">
+<div class="field"><label>УПРАЖНЕНИЕ</label><select id="pctExercise"><option value="">— ВЫБЕРИТЕ —</option></select></div>
+<div class="field"><label>ВАШ 1ПМ (КГ)</label><input type="text" id="pctOneRM" readonly style="background:rgba(255,255,255,0.05); font-weight:bold; color:#fff;"></div>
+<div class="field"><label>ПРОЦЕНТ (%)</label><input type="number" id="pctValue" min="1" max="100" placeholder="Например, 75"></div>
+</div>
+<div class="btn-row" style="margin-bottom: 14px; justify-content: center;">
+<button class="btn btn-sm btn-gray" onclick="setPct(60)">60%</button>
+<button class="btn btn-sm btn-gray" onclick="setPct(70)">70%</button>
+<button class="btn btn-sm btn-blue" onclick="setPct(80)">80%</button>
+<button class="btn btn-sm btn-blue" onclick="setPct(90)">90%</button>
+<button class="btn btn-sm btn-red" onclick="setPct(95)">95%</button>
+</div>
+<div class="pct-result" id="pctResult"><div class="lbl">РАБОЧИЙ ВЕС:</div><div class="val" id="pctWeight">0</div><div class="lbl" style="font-size:13px; margin-top:4px;">КГ (ОКРУГЛЕНО ДО 0.5 КГ)</div></div>
+</div>
+<div class="card">
+<h3>💪 ТЕСТЫ С СОБСТВЕННЫМ ВЕСОМ</h3>
+<div class="form-row">
+<div class="field"><label>Подтягивания (макс)</label><input type="number" id="pullups" min="0" placeholder="раз"></div>
+<div class="field"><label>Отжимания (макс)</label><input type="number" id="pushups" min="0" placeholder="раз"></div>
+<div class="field"><label>Пресс за 1 мин</label><input type="number" id="abs" min="0" placeholder="раз"></div>
+<div class="field"><label>Планка (сек)</label><input type="number" id="plank" min="0" placeholder="сек"></div>
+</div>
+</div>
+<div class="card">
+<div class="btn-row"><button class="btn btn-green btn-block" onclick="ProfileApp.save()">💾 СОХРАНИТЬ ПРОФИЛЬ</button></div>
+<div class="btn-row">
+<button class="btn btn-gray" style="flex:1" onclick="ProfileApp.reset()">🔄 СБРОСИТЬ</button>
+<button class="btn btn-blue" style="flex:1" onclick="ProfileApp.export()">📤 ЭКСПОРТ</button>
+</div>
+</div>
+</div>
+<!-- ЭКРАН 8: ФУНКЦИОНАЛЬНЫЙ БОДИБИЛДИНГ -->
+<div class="screen container hidden" id="fbbScreen">
+<div class="header">
+<button class="back-btn" onclick="showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>💪 ФУНКЦИОНАЛЬНЫЙ БОДИБИЛДИНГ</h1>
+<div class="fav-counter">⭐ <span id="favCount">0</span></div>
+</div>
+<div class="stats-bar">
+<div class="stat-item"><div class="val" id="statTotal">0</div><div class="lbl">Всего упражнений</div></div>
+<div class="stat-item"><div class="val" id="statGroups">0</div><div class="lbl">Групп мышц</div></div>
+<div class="stat-item"><div class="val" id="statShown">0</div><div class="lbl">Показано</div></div>
+</div>
+<div class="search-box">
+<span style="font-size:20px;">🔍</span>
+<input type="text" id="searchInput" placeholder="Поиск по названию, оборудованию, мышцам...">
+</div>
+<div class="muscle-tabs" id="muscleTabs"></div>
+<div class="week-switcher hidden" id="weekSwitcher">
+<button class="week-btn active" data-week="1" onclick="FBBApp.selectWeek(1)">Неделя 1</button>
+<button class="week-btn" data-week="2" onclick="FBBApp.selectWeek(2)">Неделя 2</button>
+<button class="week-btn" data-week="3" onclick="FBBApp.selectWeek(3)">Неделя 3</button>
+<button class="week-btn" data-week="4" onclick="FBBApp.selectWeek(4)">Неделя 4</button>
+</div>
+<div class="exercise-grid" id="exerciseGrid"></div>
+</div>
+<!-- МОДАЛКА FBB -->
+<div class="modal-overlay" id="fbbModalOverlay">
+<div class="modal" id="fbbModalContent"></div>
+</div>
+<!-- ЭКРАН 9: РЕКОМЕНДАЦИИ -->
+<div class="screen container hidden" id="feedbackScreen">
+<div class="header">
+<button class="back-btn" onclick="showScreen('dashboardScreen')">← МЕНЮ</button>
+<h1>💬 РЕКОМЕНДАЦИИ</h1><div></div>
+</div>
+<div class="card">
+<h3>📝 СООБЩИТЬ ОБ ОШИБКЕ ИЛИ ПРЕДЛОЖИТЬ ДОРАБОТКУ</h3>
+<p style="color:#aaa; font-size:13px; line-height:1.6; margin-bottom:14px;">Нашли ошибку или есть идея для улучшения? Заполните форму — сообщение будет отправлено разработчику на <strong style="color:#ff6666;">alexandr.dedurin@mail.ru</strong></p>
+<form class="feedback-form" id="feedbackForm" onsubmit="FeedbackApp.send(event)">
+<div class="form-row">
+<div class="field"><label>ТИП ОБРАЩЕНИЯ</label>
+<select id="fbType" required>
+<option value="bug">🐛 Ошибка / баг</option>
+<option value="feature">✨ Доработка / новая функция</option>
+<option value="idea">💡 Идея / предложение</option>
+<option value="other">📌 Другое</option>
+</select>
+</div>
+<div class="field"><label>РАЗДЕЛ</label>
+<select id="fbSection">
+<option value="general">Общее</option>
+<option value="auth">Авторизация</option>
+<option value="wod">Кроссфит WOD</option>
+<option value="fbb">Функциональный бодибилдинг</option>
+<option value="timer">Таймер</option>
+<option value="calendar">Календарь</option>
+<option value="progress">Прогресс</option>
+<option value="profile">Профиль</option>
+</select>
+</div>
+</div>
+<div class="field" style="margin-bottom:14px;"><label>ТЕМА СООБЩЕНИЯ</label><input type="text" id="fbSubject" placeholder="Кратко опишите суть" required style="margin-bottom:0;"></div>
+<div class="field" style="margin-bottom:14px;"><label>ПОДРОБНОЕ ОПИСАНИЕ</label><textarea id="fbMessage" placeholder="Опишите ошибку или идею максимально подробно. Если это баг — укажите шаги воспроизведения." required></textarea></div>
+<div class="field" style="margin-bottom:14px;"><label>ВАШ EMAIL (необязательно)</label><input type="email" id="fbEmail" placeholder="Для обратной связи" style="margin-bottom:0;"></div>
+<div class="btn-row">
+<button type="submit" class="btn btn-green">📤 ОТПРАВИТЬ СООБЩЕНИЕ</button>
+<button type="button" class="btn btn-gray" onclick="FeedbackApp.clear()">🗑️ ОЧИСТИТЬ</button>
+</div>
+</form>
+<div style="margin-top:16px; padding:12px; background:rgba(255,152,0,0.08); border:1px solid #ff9800; border-radius:8px; font-size:12px; color:#ffb74d; line-height:1.5;">
+⚠️ <strong>Важно:</strong> при нажатии «Отправить» откроется ваш почтовый клиент с предзаполненным письмом. Нажмите «Отправить» в почтовом клиенте для отправки.
+</div>
+</div>
+</div>
+<!-- УВЕДОМЛЕНИЯ -->
+<div class="toast" id="toast"></div>
+<div class="flash-overlay" id="flashOverlay"></div>
+<script>
+// ==========================================
+// БИБЛИОТЕКА WOD-КОМПЛЕКСОВ
+// ==========================================
+const WODLibrary = [
+{ id: 'cindy', name: 'Синди (Cindy)', format: 'amrap', duration: 20, exercises: [{name:'Подтягивания', reps:5},{name:'Отжимания', reps:10},{name:'Воздушные приседания', reps:15}], description: 'AMRAP 20 минут. Один круг: 5 подтягиваний, 10 отжиманий, 15 воздушных приседаний.', notes: 'Масштабирование: отжимания с колен, приседания на ящик.' },
+{ id: 'chelsea', name: 'Челси (Chelsea)', format: 'emom', duration: 30, exercises: [{name:'Подтягивания', reps:5},{name:'Отжимания', reps:10},{name:'Приседания', reps:15}], description: '30 минут EMOM. В начале каждой минуты: 5 подтягиваний, 10 отжиманий, 15 приседаний.', notes: 'Старайтесь уложиться в 40-45 секунд.' },
+{ id: 'barbara', name: 'Барбара (Barbara)', format: 'rounds', rounds: 5, restBetween: 180, exercises: [{name:'Подтягивания', reps:20},{name:'Отжимания', reps:30},{name:'Скручивания', reps:40},{name:'Приседания', reps:50}], description: '5 кругов на результат. Отдых между раундами 3 минуты.', notes: 'Фиксируйте время каждого раунда.' },
+{ id: 'murph', name: 'Мерфи (Murph)', format: 'fortime', exercises: [{name:'Бег', reps:'1.6 км'},{name:'Подтягивания', reps:100},{name:'Отжимания', reps:200},{name:'Приседания', reps:300},{name:'Бег', reps:'1.6 км'}], description: 'Бег 1,6 км, 100 подтягиваний, 200 отжиманий, 300 приседаний, бег 1,6 км.', notes: '⚠️ Рекомендуется жилет 9 кг. Можно разбивать на части.' },
+{ id: 'fran', name: 'Фрэн (Fran)', format: 'fortime', exercises: [{name:'Трастеры', reps:'21-15-9'},{name:'Подтягивания', reps:'21-15-9'}], description: '21 трастер + 21 подтягивание, 15+15, 9+9.', notes: '⚠️ Вес: мужчины ~43 кг, женщины ~30 кг.' },
+{ id: 'grace', name: 'Грейс (Grace)', format: 'fortime', exercises: [{name:'Толчок штанги', reps:30}], description: '30 толчков штанги на время.', notes: '⚠️ Вес: мужчины ~61 кг, женщины ~43 кг.' },
+{ id: 'angie', name: 'Энджи (Angie)', format: 'fortime', exercises: [{name:'Подтягивания', reps:100},{name:'Отжимания', reps:100},{name:'Скручивания', reps:100},{name:'Приседания', reps:100}], description: '100 подтягиваний, 100 отжиманий, 100 скручиваний, 100 приседаний.', notes: 'Можно разбивать на подходы.' },
+{ id: 'linda', name: 'Линда (Linda)', format: 'fortime', rounds: 10, exercises: [{name:'Становая тяга', reps:'10-1', note:'1.5× вес тела'},{name:'Жим лёжа', reps:'10-1', note:'1× вес тела'},{name:'Взятие на грудь', reps:'10-1', note:'0.75× вес тела'}], description: '«Три штанги смерти». 10 раундов 10-9-8...1.', notes: '⚠️ Очень тяжёлый комплекс.' },
+{ id: 'anderson', name: 'Андерсон (Anderson)', format: 'amrap', duration: 20, exercises: [{name:'Берпи', reps:5},{name:'Воздушные приседания', reps:20}], description: 'AMRAP 20 минут: 5 берпи + 20 приседаний.', notes: 'Держите ровный темп.' },
+{ id: 'jaytee', name: 'ДжейТи (JayTee)', format: 'fortime', rounds: 3, exercises: [{name:'Отжимания на кольцах', reps:21},{name:'Отжимания', reps:21},{name:'Подтягивания', reps:21}], description: '3 раунда: 21 отжимание на кольцах, 21 отжимание, 21 подтягивание.', notes: 'Отжимания на кольцах требуют стабильности.' },
+{ id: 'minotaur', name: 'Минотавр (Minotaur)', format: 'fortime', exercises: [{name:'Упражнения с гирей', reps:'275 повторений'}], description: 'Комплекс с гирей. 275 повторений на время.', notes: 'Используйте гирю 16-24 кг.' },
+{ id: 'devils_cindy', name: 'Дьявольская Синди', format: 'ladder', rounds: 10, exercises: [{name:'Берпи с гантелями', reps:'1-10'},{name:'Подтягивания', reps:5},{name:'Отжимания', reps:10},{name:'Приседания', reps:15}], description: 'Лестница 1-10 берпи + 5/10/15.', notes: 'Берпи с гантелями = берпи + тяга гантелей.' },
+{ id: 'heavy_dt', name: 'Heavy DT', format: 'fortime', rounds: 5, exercises: [{name:'Становая тяга', reps:12},{name:'Взятие с виса', reps:9},{name:'Швунг', reps:6}], description: '5 раундов: 12 тяг, 9 взятий, 6 швунгов.', notes: '⚠️ Один вес штанги во всех упражнениях.' },
+{ id: 'king_kong', name: 'Кинг Конг (King Kong)', format: 'fortime', rounds: 3, exercises: [{name:'Тяга штанги', reps:1, note:'~205 кг (М)'},{name:'Взятие в сед', reps:1, note:'~112.5 кг (М)'},{name:'Отжимания в стойке', reps:1}], description: '3 раунда: тяга, взятие в сед, отжимания в стойке.', notes: '⚠️ Только для продвинутых!' }
+];
+// ==========================================
+// ЦЕНТРАЛИЗОВАННОЕ ХРАНИЛИЩЕ ПРОГРЕССА
+// ==========================================
+const ProgressDB = {
+getKey() { return `progress_${getCurrentUser()}`; },
+load() { try { return JSON.parse(localStorage.getItem(this.getKey())) || this.empty(); } catch(e) { return this.empty(); } },
+save(data) { localStorage.setItem(this.getKey(), JSON.stringify(data)); },
+empty() { return { wodHistory: [], weightHistory: [], timeHistory: [] }; },
+addWod(result) { const data = this.load(); data.wodHistory.push({...result, date: new Date().toISOString()}); this.save(data); },
+addWeight(exercise, weight) { const data = this.load(); data.weightHistory.push({ exercise, weight, date: new Date().toISOString() }); this.save(data); },
+addTime(name, durationSec, type) { const data = this.load(); data.timeHistory.push({ name, durationSec, type, date: new Date().toISOString() }); this.save(data); },
+getWodHistory() { return this.load().wodHistory || []; },
+getWeightHistory() { return this.load().weightHistory || []; },
+getTimeHistory() { return this.load().timeHistory || []; }
+};
+// ==========================================
+// БАЗОВЫЕ УТИЛИТЫ
+// ==========================================
+function showScreen(screenId) {
+document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+document.getElementById(screenId).classList.remove('hidden');
+window.scrollTo(0, 0);
+if (screenId !== 'timerScreen') {
+document.body.classList.remove('timer-active', 'phase-warmup', 'phase-work', 'phase-rest', 'phase-done', 'phase-stopped');
+} else {
+document.body.classList.add('timer-active');
+}
+if (screenId === 'fbbScreen') { FBBApp.init(); }
+}
+function showToast(msg, isError = false) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.className = 'toast show' + (isError ? ' error' : '');
+setTimeout(() => t.classList.remove('show'), 3000);
+}
+function todayStr() {
+const d = new Date();
+return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fmtDate(d) {
+return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function getCurrentUser() { return localStorage.getItem('cf_currentUser') || 'guest'; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s/60), sec = s%60; return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'); }
+// ==========================================
+// АВТОРИЗАЦИЯ
+// ==========================================
+let isLoginMode = true;
+document.getElementById('toggleLink').addEventListener('click', () => {
+isLoginMode = !isLoginMode;
+document.getElementById('loginForm').classList.toggle('hidden', !isLoginMode);
+document.getElementById('registerForm').classList.toggle('hidden', isLoginMode);
+document.getElementById('formTitle').textContent = isLoginMode ? 'ВХОД В СИСТЕМУ' : 'РЕГИСТРАЦИЯ';
+document.getElementById('toggleLink').textContent = isLoginMode ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+document.getElementById('authMessage').className = 'message-box';
+});
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const username = document.getElementById('loginUsername').value.trim();
+const password = document.getElementById('loginPassword').value;
+const msgBox = document.getElementById('authMessage');
+if (!username || !password) { msgBox.textContent = '❌ Заполните все поля'; msgBox.className = 'message-box error'; return; }
+const users = JSON.parse(localStorage.getItem('cf_users') || '[]');
+const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+if (!user) { msgBox.textContent = '❌ Пользователь не найден'; msgBox.className = 'message-box error'; return; }
+if (user.password !== password) { msgBox.textContent = '❌ Неверный пароль'; msgBox.className = 'message-box error'; return; }
+localStorage.setItem('cf_currentUser', username);
+msgBox.textContent = `✅ Добро пожаловать, ${user.firstName || username}!`;
+msgBox.className = 'message-box success';
+setTimeout(() => showDashboard(username), 500);
+});
+document.getElementById('registerForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const firstName = document.getElementById('regFirstName').value.trim();
+const lastName = document.getElementById('regLastName').value.trim();
+const gender = document.getElementById('regGender').value;
+const birthDate = document.getElementById('regBirthDate').value;
+const username = document.getElementById('regUsername').value.trim();
+const password = document.getElementById('regPassword').value;
+const msgBox = document.getElementById('authMessage');
+if (!firstName || !lastName || !gender || !birthDate || !username || !password) { msgBox.textContent = '❌ Заполните все поля'; msgBox.className = 'message-box error'; return; }
+if (password.length < 4) { msgBox.textContent = '❌ Пароль мин. 4 символа'; msgBox.className = 'message-box error'; return; }
+const users = JSON.parse(localStorage.getItem('cf_users') || '[]');
+if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) { msgBox.textContent = '❌ Логин уже существует'; msgBox.className = 'message-box error'; return; }
+users.push({ username, password, firstName, lastName, gender, birthDate, createdAt: new Date().toISOString() });
+localStorage.setItem('cf_users', JSON.stringify(users));
+msgBox.textContent = '✅ Регистрация прошла успешно! Теперь войдите в систему.';
+msgBox.className = 'message-box success';
+document.getElementById('registerForm').reset();
+setTimeout(() => {
+isLoginMode = true;
+document.getElementById('loginForm').classList.remove('hidden');
+document.getElementById('registerForm').classList.add('hidden');
+document.getElementById('formTitle').textContent = 'ВХОД В СИСТЕМУ';
+document.getElementById('toggleLink').textContent = 'Нет аккаунта? Зарегистрироваться';
+document.getElementById('loginUsername').value = username;
+document.getElementById('loginPassword').focus();
+}, 2500);
+});
+document.getElementById('logoutBtn').addEventListener('click', () => { if (confirm('Выйти?')) { localStorage.removeItem('cf_currentUser'); showAuth(); } });
+function showDashboard(username) {
+const users = JSON.parse(localStorage.getItem('cf_users') || '[]');
+const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+const displayName = user && user.firstName ? user.firstName : username;
+document.getElementById('dashboardUsername').textContent = displayName.toUpperCase();
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+showScreen('dashboardScreen');
+}
+function showAuth() {
+document.getElementById('loginForm').reset();
+document.getElementById('registerForm').reset();
+isLoginMode = true;
+document.getElementById('loginForm').classList.remove('hidden');
+document.getElementById('registerForm').classList.add('hidden');
+document.getElementById('formTitle').textContent = 'ВХОД В СИСТЕМУ';
+document.getElementById('toggleLink').textContent = 'Нет аккаунта? Зарегистрироваться';
+document.getElementById('authMessage').className = 'message-box';
+showScreen('authScreen');
+}
+// ==========================================
+// WOD APP
+// ==========================================
+const WODApp = {
+currentWod: null,
+renderList() {
+const grid = document.getElementById('wodGrid');
+const history = ProgressDB.getWodHistory();
+grid.innerHTML = WODLibrary.map(wod => {
+const count = history.filter(h => h.wodId === wod.id).length;
+const formatLabel = {amrap:'AMRAP', emom:'EMOM', fortime:'FOR TIME', rounds:'РАУНДЫ', ladder:'ЛЕСТНИЦА'}[wod.format] || wod.format;
+return `<div class="wod-card" onclick="WODApp.openDetail('${wod.id}')">
+${count > 0 ? `<div class="wod-count">${count}</div>` : ''}
+<div class="wod-name">${wod.name}</div>
+<div class="wod-format">${formatLabel}${wod.duration ? ` • ${wod.duration} мин` : ''}${wod.rounds ? ` • ${wod.rounds} раундов` : ''}</div>
+<div class="wod-desc">${wod.description.substring(0, 90)}...</div>
+</div>`;
+}).join('');
+this.renderHistory();
+},
+openDetail(id) {
+const wod = WODLibrary.find(w => w.id === id);
+if (!wod) return;
+this.currentWod = wod;
+document.getElementById('wodDetailName').textContent = wod.name;
+const formatLabel = {amrap:'AMRAP', emom:'EMOM', fortime:'FOR TIME', rounds:'РАУНДЫ', ladder:'ЛЕСТНИЦА'}[wod.format];
+document.getElementById('wodDetailFormat').textContent = formatLabel + (wod.duration ? ` • ${wod.duration} мин` : '');
+document.getElementById('wodDetailDesc').textContent = wod.description;
+document.getElementById('wodDetailExercises').innerHTML = wod.exercises.map(ex =>
+`<div class="wod-exercise-item"><span class="ex-name">${ex.name}${ex.note ? ` <small style="color:#888">(${ex.note})</small>` : ''}</span><span class="ex-reps">${typeof ex.reps === 'number' ? ex.reps + ' раз' : ex.reps}</span></div>`
+).join('');
+const notesEl = document.getElementById('wodDetailNotes');
+if (wod.notes) { notesEl.innerHTML = `<strong>💡 Советы:</strong> ${wod.notes}`; notesEl.classList.remove('hidden'); }
+else { notesEl.classList.add('hidden'); }
+document.getElementById('wodDetailModal').classList.add('show');
+},
+closeDetail() { document.getElementById('wodDetailModal').classList.remove('show'); this.currentWod = null; },
+launchTimer() {
+if (!this.currentWod) return;
+const wod = this.currentWod;
+this.closeDetail();
+showScreen('timerScreen');
+TimerApp.loadFromWod(wod);
+},
+renderHistory() {
+const history = ProgressDB.getWodHistory().sort((a,b) => new Date(b.date) - new Date(a.date));
+const list = document.getElementById('wodHistoryList');
+if (!history.length) { list.innerHTML = '<p style="color:#888;text-align:center;">Пока нет выполненных комплексов</p>'; return; }
+list.innerHTML = history.slice(0, 20).map(h => {
+const wod = WODLibrary.find(w => w.id === h.wodId);
+const name = wod ? wod.name : h.wodName || 'Неизвестный WOD';
+const date = new Date(h.date).toLocaleDateString('ru-RU');
+const result = h.resultText || `${h.rounds || 0} раундов`;
+return `<div class="wod-history-item"><div><div class="wod-name">${name}</div><div class="wod-meta">${date}</div></div><div class="wod-result">${result}</div></div>`;
+}).join('');
+}
+};
+// ==========================================
+// ФУНКЦИОНАЛЬНЫЙ БОДИБИЛДИНГ (FBB APP)
+// ==========================================
+const FBBApp = {
+EXERCISES: [
+{ id: 'back-squat', name: 'Присед со штангой на спине', nameEn: 'Back Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Базовое упражнение для развития ног. Штанга на трапециях.', tips: ['Глубина — ниже параллели', 'Спина нейтральная', 'Колени не заваливаются внутрь'] },
+{ id: 'front-squat', name: 'Фронтальный присед', nameEn: 'Front Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'hard', desc: 'Штанга на передних дельтах. Больше акцент на квадрицепс.', tips: ['Локти высоко', 'Корпус вертикальнее', 'Глубина обязательна'] },
+{ id: 'overhead-squat', name: 'Присед со штангой над головой', nameEn: 'Overhead Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'hard', desc: 'Штанга над головой на прямых руках. Развивает мобильность.', tips: ['Начните с пустым грифом', 'Плечи стабильны'] },
+{ id: 'zercher-squat', name: 'Присед Зерхера', nameEn: 'Zercher Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'hard', desc: 'Штанга в локтевых сгибах. Сильно нагружает кор.', tips: ['Полотенце под гриф', 'Корпус наклонён вперёд'] },
+{ id: 'pause-squat', name: 'Присед с паузой', nameEn: 'Pause Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Пауза 2-3 сек в нижней точке. Убирает инерцию.', tips: ['Пауза в полном приседе'] },
+{ id: 'tempo-squat', name: 'Присед с медленным опусканием', nameEn: 'Tempo Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Медленное опускание 3-5 секунд.', tips: ['Контроль негативной фазы'] },
+{ id: 'thruster', name: 'Фронтальный присед с жимом', nameEn: 'Thruster', group: 'legs', muscle: 'Квадрицепс', equipment: 'Штанга', difficulty: 'hard', desc: 'Присед + жим штанги стоя. Классика CrossFit.', tips: ['Используйте инерцию от приседа'] },
+{ id: 'goblet-squat', name: 'Кубковый присед', nameEn: 'Goblet Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Гантель/Гиря', difficulty: 'easy', desc: 'Гантель или гиря у груди. Для обучения технике.', tips: ['Локти между коленями внизу'] },
+{ id: 'bulgarian-split-db', name: 'Болгарский сплит-присед с гантелями', nameEn: 'Bulgarian Split Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Задняя нога на скамье. Прорабатывает каждую ногу.', tips: ['Корпус слегка наклонён вперёд'] },
+{ id: 'pistol-squat', name: 'Пистолетик', nameEn: 'Pistol Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'hard', desc: 'Присед на одной ноге. Сила, баланс, мобильность.', tips: ['Начните с опорой'] },
+{ id: 'cossack-squat', name: 'Казачий присед', nameEn: 'Cossack Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Боковой присед с переносом веса.', tips: ['Пятка рабочей ноги на полу'] },
+{ id: 'jump-squat', name: 'Присед с выпрыгиванием', nameEn: 'Jump Squat', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Взрывной присед с прыжком.', tips: ['Мягкое приземление'] },
+{ id: 'forward-lunge', name: 'Выпады вперёд', nameEn: 'Forward Lunge', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Шаг вперёд с опусканием бедра.', tips: ['Колено над носком'] },
+{ id: 'reverse-lunge', name: 'Выпады назад', nameEn: 'Reverse Lunge', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Шаг назад. Щадящее для коленей.', tips: ['Колено почти к полу'] },
+{ id: 'walking-lunge', name: 'Ходьба выпадами', nameEn: 'Walking Lunge', group: 'legs', muscle: 'Квадрицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Непрерывная ходьба выпадами.', tips: ['Длинный шаг'] },
+{ id: 'jump-lunge', name: 'Прыжковые выпады', nameEn: 'Jump Lunge', group: 'legs', muscle: 'Квадрицепс', equipment: 'Собственный вес', difficulty: 'hard', desc: 'Взрывные выпады со сменой ног.', tips: ['Мягкое приземление'] },
+{ id: 'glute-bridge', name: 'Ягодичный мостик', nameEn: 'Glute Bridge', group: 'legs', muscle: 'Ягодицы', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Подъём таза лёжа. База для ягодиц.', tips: ['Сжимайте ягодицы вверху'] },
+{ id: 'hip-thrust', name: 'Hip thrust со штангой', nameEn: 'Hip Thrust', group: 'legs', muscle: 'Ягодицы', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Спина на скамье, штанга на бёдрах. Лучшее для ягодиц.', tips: ['Подбородок прижат', 'Полное разгибание'] },
+{ id: 'rdl-barbell', name: 'Румынская тяга со штангой', nameEn: 'Romanian Deadlift', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Штанга', difficulty: 'medium', desc: 'Тяга с прямыми ногами. Бицепс бедра и ягодицы.', tips: ['Спина прямая', 'Штанга по ногам'] },
+{ id: 'rdl-db', name: 'Румынская тяга с гантелями', nameEn: 'DB RDL', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Гантели', difficulty: 'medium', desc: 'RDL с гантелями. Большая амплитуда.', tips: ['Гантели близко к ногам'] },
+{ id: 'single-leg-rdl', name: 'Румынская тяга на одной ноге', nameEn: 'Single-Leg RDL', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Гантели', difficulty: 'hard', desc: 'RDL на одной ноге. Баланс и стабильность.', tips: ['Спина параллельна полу'] },
+{ id: 'conventional-deadlift', name: 'Становая тяга классическая', nameEn: 'Conventional Deadlift', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Штанга', difficulty: 'hard', desc: 'Базовое для всей задней цепи.', tips: ['Спина прямая', 'Штанга близко к телу'] },
+{ id: 'sumo-deadlift', name: 'Становая тяга сумо', nameEn: 'Sumo Deadlift', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Штанга', difficulty: 'hard', desc: 'Широкая постановка ног. Больше ноги, меньше спина.', tips: ['Колени разведены'] },
+{ id: 'kb-swing', name: 'Свинг гирей', nameEn: 'KB Swing', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Гиря', difficulty: 'medium', desc: 'Взрывное движение от бёдер.', tips: ['Движение от бёдер, не от рук'] },
+{ id: 'american-swing', name: 'Американский свинг', nameEn: 'American Swing', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Гиря', difficulty: 'hard', desc: 'Свинг с подъёмом гири над головой.', tips: ['Полное разгибание тела'] },
+{ id: 'nordic-curl', name: 'Нордические сгибания', nameEn: 'Nordic Curl', group: 'legs', muscle: 'Задняя поверхность', equipment: 'Партнёр', difficulty: 'hard', desc: 'Сгибание ног из положения на коленях.', tips: ['Начните с негативной фазы'] },
+{ id: 'band-kickback', name: 'Отведение ноги с резинкой', nameEn: 'Band Kickback', group: 'legs', muscle: 'Ягодицы', equipment: 'Резинка', difficulty: 'easy', desc: 'Отведение ноги назад в упоре.', tips: ['Не прогибайте поясницу'] },
+{ id: 'clamshell', name: 'Ракушка', nameEn: 'Clamshell', group: 'legs', muscle: 'Ягодицы', equipment: 'Резинка', difficulty: 'easy', desc: 'Разведение коленей лёжа на боку.', tips: ['Таз не вращается'] },
+{ id: 'standing-calf-raise', name: 'Подъём на носки стоя', nameEn: 'Standing Calf Raise', group: 'legs', muscle: 'Икры', equipment: 'Собственный вес', difficulty: 'easy', desc: 'База для икр.', tips: ['Полная амплитуда', 'Пауза вверху'] },
+{ id: 'single-leg-calf-raise', name: 'Подъём на одной ноге', nameEn: 'Single-Leg Calf Raise', group: 'legs', muscle: 'Икры', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Подъёмы на одной ноге.', tips: ['Полная амплитуда'] },
+{ id: 'jump-rope', name: 'Прыжки через скакалку', nameEn: 'Jump Rope', group: 'legs', muscle: 'Икры', equipment: 'Скакалка', difficulty: 'easy', desc: 'Кардио + икры.', tips: ['Прыгайте на носках'] },
+{ id: 'bench-press', name: 'Жим штанги лёжа', nameEn: 'Bench Press', group: 'chest', muscle: 'Грудь', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Базовое жимовое упражнение.', tips: ['Лопатки сведены', 'Ноги упираются в пол'] },
+{ id: 'close-grip-bench', name: 'Жим узким хватом', nameEn: 'Close-Grip Bench', group: 'chest', muscle: 'Грудь', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Акцент на трицепс и внутреннюю часть груди.', tips: ['Локти близко к телу'] },
+{ id: 'incline-bench-30', name: 'Жим под углом 30°', nameEn: 'Incline Bench 30°', group: 'chest', muscle: 'Грудь', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Акцент на верх груди.', tips: ['Не слишком высокий угол'] },
+{ id: 'incline-bench-45', name: 'Жим под углом 45°', nameEn: 'Incline Bench 45°', group: 'chest', muscle: 'Грудь', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Ещё больше верх груди и плечи.', tips: ['Меньший вес'] },
+{ id: 'floor-press', name: 'Жим с пола', nameEn: 'Floor Press', group: 'chest', muscle: 'Грудь', equipment: 'Штанга/Гантели', difficulty: 'medium', desc: 'Ограниченная амплитуда, акцент на трицепс.', tips: ['Локти касаются пола'] },
+{ id: 'db-bench-press', name: 'Жим гантелей лёжа', nameEn: 'DB Bench Press', group: 'chest', muscle: 'Грудь', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Большая амплитуда, чем со штангой.', tips: ['Гантели на уровне груди'] },
+{ id: 'neutral-grip-db-press', name: 'Жим гантелей нейтральным хватом', nameEn: 'Neutral-Grip DB Press', group: 'chest', muscle: 'Грудь', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Щадящее для плеч.', tips: ['Локти близко к телу'] },
+{ id: 'db-fly', name: 'Разводка с гантелями', nameEn: 'DB Fly', group: 'chest', muscle: 'Грудь', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Растяжение грудных.', tips: ['Лёгкий вес', 'Локти слегка согнуты'] },
+{ id: 'db-pullover', name: 'Пуловер с гантелью', nameEn: 'DB Pullover', group: 'chest', muscle: 'Грудь', equipment: 'Гантель, Скамья', difficulty: 'medium', desc: 'Растягивает грудь и зубчатые.', tips: ['Лёгкий вес'] },
+{ id: 'pushup', name: 'Отжимания от пола', nameEn: 'Push-Up', group: 'chest', muscle: 'Грудь', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Классические отжимания.', tips: ['Тело как струна', 'Локти под 45°'] },
+{ id: 'narrow-pushup', name: 'Отжимания узким хватом', nameEn: 'Narrow Push-Up', group: 'chest', muscle: 'Грудь', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Акцент на трицепс.', tips: ['Локти близко к телу'] },
+{ id: 'wide-pushup', name: 'Отжимания широким хватом', nameEn: 'Wide Push-Up', group: 'chest', muscle: 'Грудь', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Больше акцент на грудь.', tips: ['Не слишком широко'] },
+{ id: 'feet-up-pushup', name: 'Отжимания с ногами на скамье', nameEn: 'Feet-Up Push-Up', group: 'chest', muscle: 'Грудь', equipment: 'Скамья', difficulty: 'medium', desc: 'Больше акцент на верх груди.', tips: ['Тело прямое'] },
+{ id: 'dip', name: 'Отжимания на брусьях', nameEn: 'Dip', group: 'chest', muscle: 'Грудь', equipment: 'Брусья', difficulty: 'hard', desc: 'База для груди и трицепса.', tips: ['Наклон вперёд — грудь', 'Вертикально — трицепс'] },
+{ id: 'forward-dip', name: 'Брусья с наклоном вперёд', nameEn: 'Forward Dip', group: 'chest', muscle: 'Грудь', equipment: 'Брусья', difficulty: 'hard', desc: 'Максимальный акцент на грудь.', tips: ['Корпус наклонён на 30-45°'] },
+{ id: 'pike-pushup', name: 'Отжимания домиком', nameEn: 'Pike Push-Up', group: 'chest', muscle: 'Грудь', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Акцент на плечи и верх груди.', tips: ['Таз максимально высоко'] },
+{ id: 'strict-press', name: 'Строгий жим штанги стоя', nameEn: 'Strict Press', group: 'shoulders', muscle: 'Плечи', equipment: 'Штанга', difficulty: 'medium', desc: 'Жим без помощи ног. База для плеч.', tips: ['Корпус вертикален', 'Полное разгибание'] },
+{ id: 'seated-db-press', name: 'Жим гантелей сидя', nameEn: 'Seated DB Press', group: 'shoulders', muscle: 'Плечи', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Жим сидя с опорой для спины.', tips: ['Спина прижата к скамье'] },
+{ id: 'single-arm-kb-press', name: 'Жим гири одной рукой', nameEn: 'Single-Arm KB Press', group: 'shoulders', muscle: 'Плечи', equipment: 'Гиря', difficulty: 'medium', desc: 'Жим гири стоя.', tips: ['Запястье прямое'] },
+{ id: 'arnold-press', name: 'Арнольд-жим', nameEn: 'Arnold Press', group: 'shoulders', muscle: 'Плечи', equipment: 'Гантели', difficulty: 'medium', desc: 'Жим с разворотом кистей. Все пучки дельт.', tips: ['Плавный разворот'] },
+{ id: 'lateral-raise', name: 'Разведения гантелей в стороны', nameEn: 'Lateral Raise', group: 'shoulders', muscle: 'Плечи', equipment: 'Гантели', difficulty: 'easy', desc: 'Средний пучок дельт.', tips: ['Локти слегка согнуты', 'Не выше плеч'] },
+{ id: 'bent-over-lateral-raise', name: 'Разведения в наклоне', nameEn: 'Bent-Over Lateral Raise', group: 'shoulders', muscle: 'Плечи', equipment: 'Гантели', difficulty: 'easy', desc: 'Задний пучок дельт.', tips: ['Спина параллельна полу'] },
+{ id: 'front-raise', name: 'Подъём гантелей перед собой', nameEn: 'Front Raise', group: 'shoulders', muscle: 'Плечи', equipment: 'Гантели', difficulty: 'easy', desc: 'Передний пучок дельт.', tips: ['Не выше плеч'] },
+{ id: 'face-pull', name: 'Face pull с резинкой', nameEn: 'Face Pull', group: 'shoulders', muscle: 'Плечи', equipment: 'Резинка', difficulty: 'easy', desc: 'Задний пучок дельт и ротаторы.', tips: ['Локти выше кистей'] },
+{ id: 'band-pull-apart', name: 'Pull-apart с резинкой', nameEn: 'Band Pull-Apart', group: 'shoulders', muscle: 'Плечи', equipment: 'Резинка', difficulty: 'easy', desc: 'Задние дельты и ромбовидные.', tips: ['Лопатки сведены'] },
+{ id: 'turkish-getup', name: 'Турецкий подъём', nameEn: 'Turkish Get-Up', group: 'shoulders', muscle: 'Плечи', equipment: 'Гиря', difficulty: 'hard', desc: 'Из лёжа в стойку с гирей над головой.', tips: ['Глаза на гирю', 'Медленно'] },
+{ id: 'handstand', name: 'Стойка на руках', nameEn: 'Handstand', group: 'shoulders', muscle: 'Плечи', equipment: 'Собственный вес', difficulty: 'hard', desc: 'Сила плеч и баланс.', tips: ['У стены для начала'] },
+{ id: 'pullup', name: 'Подтягивания классические', nameEn: 'Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'medium', desc: 'Базовое упражнение для спины. Хват сверху на ширине плеч.', tips: ['Лопатки сведены внизу', 'Подбородок выше перекладины', 'Полное разгибание рук'] },
+{ id: 'chinup', name: 'Подтягивания обратным хватом', nameEn: 'Chin-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'medium', desc: 'Хват снизу. Больше акцент на бицепс и низ широчайших.', tips: ['Локти направлены вниз', 'Полная амплитуда'] },
+{ id: 'wide-pullup', name: 'Подтягивания широким хватом', nameEn: 'Wide-Grip Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'hard', desc: 'Хват шире плеч. Акцент на верх и внешнюю часть широчайших.', tips: ['Не чрезмерно широкий хват', 'Тяните локтями'] },
+{ id: 'neutral-pullup', name: 'Подтягивания нейтральным хватом', nameEn: 'Neutral-Grip Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник/Брусья', difficulty: 'medium', desc: 'Ладони смотрят друг на друга. Щадящее для плеч.', tips: ['Локти близко к телу'] },
+{ id: 'band-pullup', name: 'Подтягивания с резинкой', nameEn: 'Band-Assisted Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник, Резинка', difficulty: 'easy', desc: 'Резинка под ногами или коленями помогает в подъёме.', tips: ['Постепенно уменьшайте помощь резинки'] },
+{ id: 'negative-pullup', name: 'Негативные подтягивания', nameEn: 'Negative Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'medium', desc: 'Прыжок в верхнюю точку + медленное опускание 3-5 сек.', tips: ['Опускание как можно медленнее', '3-5 повторений'] },
+{ id: 'archer-pullup', name: 'Подтягивания лучника', nameEn: 'Archer Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'hard', desc: 'Подтягивание с смещением веса на одну руку.', tips: ['Только после 15+ обычных подтягиваний'] },
+{ id: 'l-sit-pullup', name: 'Подтягивания с L-сидением', nameEn: 'L-Sit Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'hard', desc: 'Подтягивания с поднятыми прямыми ногами (угол 90°).', tips: ['Ноги параллельно полу', 'Сильный кор'] },
+{ id: 'commando-pullup', name: 'Подтягивания коммандо', nameEn: 'Commando Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник', difficulty: 'hard', desc: 'Узкий хват, голова поочерёдно по разные стороны перекладины.', tips: ['Попеременно: left:right'] },
+{ id: 'barbell-row', name: 'Тяга штанги в наклоне', nameEn: 'Barbell Row', group: 'back', muscle: 'Широчайшие', equipment: 'Штанга', difficulty: 'medium', desc: 'Базовое упражнение для толщины спины. Наклон корпуса 45°.', tips: ['Спина прямая', 'Тяните к поясу', 'Лопатки сведены'] },
+{ id: 'pendlay-row', name: 'Тяга Пендлея', nameEn: 'Pendlay Row', group: 'back', muscle: 'Широчайшие', equipment: 'Штанга', difficulty: 'hard', desc: 'Тяга штанги с пола в наклоне. Каждое повторение с остановкой.', tips: ['Спина параллельна полу', 'Взрывное движение'] },
+{ id: 'yates-row', name: 'Тяга Йейтса', nameEn: 'Yates Row', group: 'back', muscle: 'Широчайшие', equipment: 'Штанга', difficulty: 'medium', desc: 'Тяга штанги обратным хватом с небольшим наклоном.', tips: ['Хват снизу', 'Локти вдоль тела'] },
+{ id: 'db-row', name: 'Тяга гантели одной рукой', nameEn: 'DB Row', group: 'back', muscle: 'Широчайшие', equipment: 'Гантель, Скамья', difficulty: 'medium', desc: 'Опора на скамью, тяга гантели к поясу.', tips: ['Локоть вдоль тела', 'Лопатка к позвоночнику'] },
+{ id: 'chest-supported-row', name: 'Тяга гантелей с опорой грудью', nameEn: 'Chest-Supported Row', group: 'back', muscle: 'Широчайшие', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Лёжа лицом вниз на наклонной скамье. Изолирует спину.', tips: ['Грудь прижата к скамье', 'Не помогайте корпусом'] },
+{ id: 'db-row-both', name: 'Тяга двух гантелей в наклоне', nameEn: 'Double DB Row', group: 'back', muscle: 'Широчайшие', equipment: 'Гантели', difficulty: 'medium', desc: 'Наклон корпуса, тяга обеих гантелей к поясу.', tips: ['Спина прямая', 'Локти вдоль тела'] },
+{ id: 'kb-row', name: 'Тяга гири одной рукой', nameEn: 'KB Row', group: 'back', muscle: 'Широчайшие', equipment: 'Гиря', difficulty: 'medium', desc: 'Тяга гири в наклоне одной рукой.', tips: ['Корпус стабилен'] },
+{ id: 'renegade-row', name: 'Renegade row', nameEn: 'Renegade Row', group: 'back', muscle: 'Широчайшие', equipment: 'Гантели', difficulty: 'hard', desc: 'Тяга гантели в упоре лёжа. Работает кор и спина.', tips: ['Таз не вращается', 'Медленное движение'] },
+{ id: 'seal-row', name: 'Тяга «Тюлень»', nameEn: 'Seal Row', group: 'back', muscle: 'Широчайшие', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Тяга штанги лёжа животом на высокой скамье.', tips: ['Грудь прижата', 'Тяните к поясу'] },
+{ id: 'rack-pull', name: 'Тяга с блоков', nameEn: 'Rack Pull', group: 'back', muscle: 'Трапеции', equipment: 'Штанга', difficulty: 'hard', desc: 'Становая тяга с повышенной высоты (выше колен). Большие веса.', tips: ['Только для опытных', 'Акцент на верх спины'] },
+{ id: 'shrug-barbell', name: 'Шраги со штангой', nameEn: 'Barbell Shrug', group: 'back', muscle: 'Трапеции', equipment: 'Штанга', difficulty: 'easy', desc: 'Подъём плеч со штангой в опущенных руках.', tips: ['Только движение плечами вверх', 'Не вращайте плечами'] },
+{ id: 'shrug-db', name: 'Шраги с гантелями', nameEn: 'DB Shrug', group: 'back', muscle: 'Трапеции', equipment: 'Гантели', difficulty: 'easy', desc: 'Подъём плеч с гантелями.', tips: ['Пауза вверху 1-2 сек'] },
+{ id: 'shrug-kb', name: 'Шраги с гирями', nameEn: 'KB Shrug', group: 'back', muscle: 'Трапеции', equipment: 'Гири', difficulty: 'easy', desc: 'Подъём плеч с гирями.', tips: ['Две гири по бокам'] },
+{ id: 'face-pull-rope', name: 'Face pull с канатом', nameEn: 'Rope Face Pull', group: 'back', muscle: 'Задние дельты', equipment: 'Резинка', difficulty: 'easy', desc: 'Тяга резинки к лицу с разведением в конце.', tips: ['Локти выше кистей', 'Разведение в конце'] },
+{ id: 'band-pull-apart-back', name: 'Pull-apart для спины', nameEn: 'Band Pull-Apart', group: 'back', muscle: 'Ромбовидные', equipment: 'Резинка', difficulty: 'easy', desc: 'Разведение рук с резинкой перед грудью.', tips: ['Лопатки сведены'] },
+{ id: 'prone-y-raise', name: 'Y-подъём лёжа', nameEn: 'Prone Y-Raise', group: 'back', muscle: 'Низ трапеций', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Лёжа на животе, подъём рук по диагонали вверх (форма Y).', tips: ['Большие пальцы вверх', 'Медленное движение'] },
+{ id: 'prone-t-raise', name: 'T-подъём лёжа', nameEn: 'Prone T-Raise', group: 'back', muscle: 'Ромбовидные', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Лёжа на животе, подъём рук в стороны (форма T).', tips: ['Лопатки сведены'] },
+{ id: 'prone-w-raise', name: 'W-подъём лёжа', nameEn: 'Prone W-Raise', group: 'back', muscle: 'Ромбовидные', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Лёжа на животе, подъём рук с согнутыми локтями (форма W).', tips: ['Локти выше кистей'] },
+{ id: 'superman', name: 'Супермен', nameEn: 'Superman', group: 'back', muscle: 'Разгибатели спины', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Лёжа на животе, одновременный подъём рук и ног.', tips: ['Пауза вверху 2 сек', 'Не запрокидывайте голову'] },
+{ id: 'bird-dog', name: 'Птица-собака', nameEn: 'Bird Dog', group: 'back', muscle: 'Разгибатели спины', equipment: 'Собственный вес', difficulty: 'easy', desc: 'На четвереньках, одновременное вытягивание противоположных руки и ноги.', tips: ['Спина нейтральная', 'Медленное движение'] },
+{ id: 'hyperextension', name: 'Гиперэкстензия', nameEn: 'Hyperextension', group: 'back', muscle: 'Разгибатели спины', equipment: 'Скамья', difficulty: 'medium', desc: 'Разгибание спины на римском стуле или скамье.', tips: ['Не переразгибайте поясницу', 'Пауза внизу'] },
+{ id: 'good-morning', name: 'Good morning', nameEn: 'Good Morning', group: 'back', muscle: 'Разгибатели спины', equipment: 'Штанга', difficulty: 'medium', desc: 'Наклон вперёд со штангой на спине.', tips: ['Лёгкий вес', 'Спина прямая'] },
+{ id: 'kb-deadlift', name: 'Становая тяга с гирей', nameEn: 'KB Deadlift', group: 'back', muscle: 'Разгибатели спины', equipment: 'Гиря', difficulty: 'easy', desc: 'Становая тяга с гирей между ног. Обучение движению.', tips: ['Спина прямая', 'Движение от ног'] },
+{ id: 'inverted-row', name: 'Австралийские подтягивания', nameEn: 'Inverted Row', group: 'back', muscle: 'Широчайшие', equipment: 'Турник/Брусья', difficulty: 'easy', desc: 'Тяга тела к перекладине в висе лёжа (ноги на полу).', tips: ['Тело как струна', 'Грудь к перекладине'] },
+{ id: 'towel-pullup', name: 'Подтягивания на полотенце', nameEn: 'Towel Pull-Up', group: 'back', muscle: 'Широчайшие', equipment: 'Турник, Полотенце', difficulty: 'hard', desc: 'Подтягивания с хватом за полотенце, перекинутое через перекладину. Развивает хват.', tips: ['Крепкий хват', 'Для продвинутых'] },
+{ id: 'plank', name: 'Планка классическая', nameEn: 'Plank', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Статическое удержание тела в упоре лёжа на предплечьях.', tips: ['Тело как струна', 'Не прогибайте поясницу', 'Начните с 30 сек'] },
+{ id: 'side-plank', name: 'Боковая планка', nameEn: 'Side Plank', group: 'core', muscle: 'Косые', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Планка на одном предплечье. Работают косые мышцы.', tips: ['Тело в одну линию', 'Бёдра подняты'] },
+{ id: 'reverse-plank', name: 'Обратная планка', nameEn: 'Reverse Plank', group: 'core', muscle: 'Разгибатели спины', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Планка лицом вверх, опора на пятки и предплечья.', tips: ['Бёдра подняты', 'Ягодицы напряжены'] },
+{ id: 'plank-shoulder-tap', name: 'Планка с касанием плеч', nameEn: 'Plank Shoulder Tap', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'В упоре лёжа поочерёдное касание плеч.', tips: ['Таз стабилен', 'Медленно'] },
+{ id: 'plank-leg-lift', name: 'Планка с подъёмом ноги', nameEn: 'Plank Leg Lift', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'В планке поочерёдный подъём ног.', tips: ['Не прогибайте поясницу'] },
+{ id: 'plank-arm-lift', name: 'Планка с подъёмом руки', nameEn: 'Plank Arm Lift', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'В планке поочерёдный подъём рук вперёд.', tips: ['Таз стабилен'] },
+{ id: 'plank-walkout', name: 'Вышагивание в планку', nameEn: 'Plank Walkout', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Из положения стоя — вышагивание руками в планку и обратно.', tips: ['Ноги прямые', 'Медленное движение'] },
+{ id: 'plank-up-down', name: 'Планка вверх-вниз', nameEn: 'Plank Up-Down', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Переход из планки на предплечьях в упор лёжа и обратно.', tips: ['Таз не вращается'] },
+{ id: 'hollow-body', name: 'Hollow body', nameEn: 'Hollow Body Hold', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Лёжа на спине, подъём плеч и ног, поясница прижата. База гимнастики.', tips: ['Поясница прижата к полу', 'Руки за головой'] },
+{ id: 'hollow-rock', name: 'Hollow rock', nameEn: 'Hollow Rock', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'hard', desc: 'Hollow body с раскачиванием вперёд-назад.', tips: ['Контроль движения', 'Не теряйте hollow position'] },
+{ id: 'arch-hold', name: 'Superman hold', nameEn: 'Arch Hold', group: 'core', muscle: 'Разгибатели спины', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Лёжа на животе, подъём рук и ног, удержание.', tips: ['Взгляд в пол', 'Пауза 20-30 сек'] },
+{ id: 'crunch', name: 'Скручивания', nameEn: 'Crunch', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Классические скручивания лёжа на спине.', tips: ['Не тяните шею руками', 'Выдох на подъёме'] },
+{ id: 'bicycle-crunch', name: 'Велосипед', nameEn: 'Bicycle Crunch', group: 'core', muscle: 'Косые', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Скручивания с поочерёдным подтягиванием колена к противоположному локтю.', tips: ['Локоть к колену', 'Медленный темп'] },
+{ id: 'russian-twist', name: 'Русские скручивания', nameEn: 'Russian Twist', group: 'core', muscle: 'Косые', equipment: 'Медбол/Гантель', difficulty: 'medium', desc: 'Сидя с отклонённым корпусом, повороты в стороны с весом.', tips: ['Ноги на весу для сложности', 'Поворот от корпуса'] },
+{ id: 'medball-slam', name: 'Бросок медбола в пол', nameEn: 'Medball Slam', group: 'core', muscle: 'Прямая живота', equipment: 'Медбол', difficulty: 'medium', desc: 'Подъём медбола над головой и бросок в пол с силой.', tips: ['Полное разгибание вверху', 'Скручивание вниз'] },
+{ id: 'medball-throw-wall', name: 'Бросок медбола в стену', nameEn: 'Wall Ball Throw', group: 'core', muscle: 'Прямая живота', equipment: 'Медбол', difficulty: 'medium', desc: 'Бросок медбола в стену от груди или из-за головы.', tips: ['Взрывное движение', 'Работа от кора'] },
+{ id: 'medball-rotational-throw', name: 'Ротационный бросок медбола', nameEn: 'Rotational Medball Throw', group: 'core', muscle: 'Косые', equipment: 'Медбол', difficulty: 'medium', desc: 'Бросок медбола в стену с поворотом корпуса.', tips: ['Вращение от бёдер и кора'] },
+{ id: 'leg-raise', name: 'Подъём ног лёжа', nameEn: 'Leg Raise', group: 'core', muscle: 'Низ живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Лёжа на спине, подъём прямых ног до 90°.', tips: ['Поясница прижата', 'Медленное опускание'] },
+{ id: 'hanging-leg-raise', name: 'Подъём ног в висе', nameEn: 'Hanging Leg Raise', group: 'core', muscle: 'Низ живота', equipment: 'Турник', difficulty: 'hard', desc: 'В висе на турнике подъём прямых ног.', tips: ['Без раскачивания', 'Ноги до параллели'] },
+{ id: 'hanging-knee-raise', name: 'Подъём коленей в висе', nameEn: 'Hanging Knee Raise', group: 'core', muscle: 'Низ живота', equipment: 'Турник', difficulty: 'medium', desc: 'В висе подъём согнутых коленей к груди.', tips: ['Колени к груди', 'Без инерции'] },
+{ id: 'toes-to-bar', name: 'Носки к перекладине', nameEn: 'Toes to Bar', group: 'core', muscle: 'Низ живота', equipment: 'Турник', difficulty: 'hard', desc: 'В висе подъём прямых ног до касания перекладины.', tips: ['Без раскачивания', 'Для продвинутых'] },
+{ id: 'windshield-wiper', name: 'Дворники', nameEn: 'Windshield Wiper', group: 'core', muscle: 'Косые', equipment: 'Турник/Пол', difficulty: 'hard', desc: 'В висе или лёжа, повороты поднятых ног в стороны.', tips: ['Медленное движение', 'Контроль'] },
+{ id: 'dragon-flag', name: 'Dragon flag', nameEn: 'Dragon Flag', group: 'core', muscle: 'Прямая живота', equipment: 'Скамья', difficulty: 'hard', desc: 'Подъём тела из положения лёжа на скамье, удержание на плечах.', tips: ['Только для подготовленных', 'Тело как струна'] },
+{ id: 'l-sit', name: 'L-сидение', nameEn: 'L-Sit', group: 'core', muscle: 'Прямая живота', equipment: 'Брусья/Пол', difficulty: 'hard', desc: 'Удержание тела в упоре на руках с поднятыми прямыми ногами.', tips: ['Ноги параллельно полу', 'Плечи опущены'] },
+{ id: 'v-sit', name: 'V-сидение', nameEn: 'V-Sit', group: 'core', muscle: 'Прямая живота', equipment: 'Брусья/Пол', difficulty: 'hard', desc: 'L-sit с поднятыми руками и ногами (тело в форме V).', tips: ['Только для продвинутых'] },
+{ id: 'pallof-press', name: 'Pallof press', nameEn: 'Pallof Press', group: 'core', muscle: 'Косые', equipment: 'Резинка', difficulty: 'medium', desc: 'Антиротационное упражнение. Выжимание резинки перед грудью.', tips: ['Корпус не вращается', 'Медленное движение'] },
+{ id: 'pallof-press-hold', name: 'Pallof press с удержанием', nameEn: 'Pallof Press Hold', group: 'core', muscle: 'Косые', equipment: 'Резинка', difficulty: 'medium', desc: 'Pallof press с паузой 3-5 сек в выжатом положении.', tips: ['Пауза в полном разгибании'] },
+{ id: 'woodchop', name: 'Woodchop с резинкой', nameEn: 'Woodchop', group: 'core', muscle: 'Косые', equipment: 'Резинка', difficulty: 'medium', desc: 'Диагональная тяга резинки сверху вниз (или наоборот).', tips: ['Вращение от корпуса', 'Контроль'] },
+{ id: 'cable-rotation', name: 'Ротация корпуса с резинкой', nameEn: 'Cable Rotation', group: 'core', muscle: 'Косые', equipment: 'Резинка', difficulty: 'medium', desc: 'Повороты корпуса с сопротивлением резинки.', tips: ['Бёдра стабильны', 'Вращение от кора'] },
+{ id: 'ab-wheel', name: 'Ролик для пресса', nameEn: 'Ab Wheel Rollout', group: 'core', muscle: 'Прямая живота', equipment: 'Ролик', difficulty: 'hard', desc: 'Катание ролика из положения на коленях. Очень интенсивно.', tips: ['Не прогибайте поясницу', 'Начните с малой амплитуды'] },
+{ id: 'mountain-climber', name: 'Скалолаз', nameEn: 'Mountain Climber', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'В упоре лёжа поочерёдное подтягивание коленей к груди в темпе.', tips: ['Бёдра низко', 'Быстрый темп'] },
+{ id: 'bear-crawl', name: 'Медвежья походка', nameEn: 'Bear Crawl', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'medium', desc: 'Передвижение на четвереньках с коленями в 5 см от пола.', tips: ['Спина ровная', 'Медленный темп'] },
+{ id: 'inchworm', name: 'Гусеница', nameEn: 'Inchworm', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Из положения стоя — вышагивание руками в планку и обратно.', tips: ['Ноги прямые', 'Контроль'] },
+{ id: 'dead-bug', name: 'Мёртвый жук', nameEn: 'Dead Bug', group: 'core', muscle: 'Прямая живота', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Лёжа на спине, поочерёдное опускание противоположных руки и ноги.', tips: ['Поясница прижата', 'Медленное движение'] },
+{ id: 'farmers-walk', name: 'Фермерская прогулка', nameEn: 'Farmers Walk', group: 'core', muscle: 'Косые', equipment: 'Гантели/Гири', difficulty: 'medium', desc: 'Ходьба с тяжёлыми гантелями/гирями в опущенных руках.', tips: ['Корпус вертикален', 'Плечи опущены'] },
+{ id: 'suitcase-carry', name: 'Прогулка с чемоданом', nameEn: 'Suitcase Carry', group: 'core', muscle: 'Косые', equipment: 'Гиря/Гантель', difficulty: 'medium', desc: 'Ходьба с весом в одной руке. Антилатеральный наклон.', tips: ['Корпус не наклоняется', 'Чередуйте стороны'] },
+{ id: 'overhead-carry', name: 'Прогулка с весом над головой', nameEn: 'Overhead Carry', group: 'core', muscle: 'Прямая живота', equipment: 'Гиря/Гантель', difficulty: 'hard', desc: 'Ходьба с гирей/гантелью над головой на прямой руке.', tips: ['Плечо стабильно', 'Корпус вертикален'] },
+{ id: 'goblet-carry', name: 'Прогулка с гирей у груди', nameEn: 'Goblet Carry', group: 'core', muscle: 'Прямая живота', equipment: 'Гиря', difficulty: 'medium', desc: 'Ходьба с гирей в позиции goblet у груди.', tips: ['Локти прижаты', 'Корпус вертикален'] },
+{ id: 'barbell-curl', name: 'Сгибания со штангой стоя', nameEn: 'Barbell Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Базовое упражнение для бицепса. Штанга в опущенных руках, сгибание к плечам.', tips: ['Локти прижаты к телу', 'Без раскачивания корпуса'] },
+{ id: 'ez-bar-curl', name: 'Сгибания с EZ-грифом', nameEn: 'EZ-Bar Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Сгибания с изогнутым грифом. Щадящее для запястий.', tips: ['Хват на изгибах', 'Локти стабильны'] },
+{ id: 'db-curl', name: 'Сгибания с гантелями стоя', nameEn: 'DB Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Попеременные или одновременные сгибания.', tips: ['Супинация вверху', 'Локти прижаты'] },
+{ id: 'hammer-curl', name: 'Молотковые сгибания', nameEn: 'Hammer Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Сгибания нейтральным хватом (ладони друг к другу). Акцент на брахиалис.', tips: ['Ладони смотрят друг на друга', 'Локти стабильны'] },
+{ id: 'concentration-curl', name: 'Концентрированные сгибания', nameEn: 'Concentration Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантель', difficulty: 'easy', desc: 'Сгибания сидя с упором локтя в бедро. Изоляция бицепса.', tips: ['Локоть упирается в бедро', 'Медленное движение'] },
+{ id: 'incline-db-curl', name: 'Сгибания на наклонной скамье', nameEn: 'Incline DB Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Сгибания лёжа на наклонной скамье 45°. Растяжение бицепса.', tips: ['Локти отведены назад', 'Полная амплитуда'] },
+{ id: 'spider-curl', name: 'Spider curl', nameEn: 'Spider Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Сгибания лёжа животом на наклонной скамье.', tips: ['Грудь прижата', 'Локти не двигаются'] },
+{ id: 'preacher-curl', name: 'Сгибания на скамье Скотта', nameEn: 'Preacher Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантель/Штанга', difficulty: 'medium', desc: 'Сгибания с упором плеч в наклонную скамью.', tips: ['Плечи прижаты', 'Полное разгибание внизу'] },
+{ id: 'zottoman-curl', name: 'Zottman curl', nameEn: 'Zottman Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Подъём с супинацией, опускание с пронацией. Бицепс + предплечья.', tips: ['Вверху — ладони вверх', 'Внизу — ладони вниз'] },
+{ id: '21s-curl', name: 'Сгибания «21»', nameEn: '21s Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Штанга/Гантели', difficulty: 'hard', desc: '7 повторов в нижней половине + 7 в верхней + 7 полных. Всего 21.', tips: ['Без отдыха между фазами', 'Жжение гарантировано'] },
+{ id: 'chinup-arms', name: 'Подтягивания обратным хватом (Бицепс)', nameEn: 'Chin-Up', group: 'arms', muscle: 'Бицепс', equipment: 'Турник', difficulty: 'medium', desc: 'Хват снизу. Отлично нагружает бицепс.', tips: ['Полная амплитуда', 'Локти вниз'] },
+{ id: 'kb-curl', name: 'Сгибания с гирей', nameEn: 'KB Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гиря', difficulty: 'medium', desc: 'Сгибания одной или двумя руками с гирей.', tips: ['Контроль движения'] },
+{ id: 'band-curl', name: 'Сгибания с резинкой', nameEn: 'Band Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Резинка', difficulty: 'easy', desc: 'Сгибания стоя на резинке. Пиковое сопротивление вверху.', tips: ['Контроль негативной фазы'] },
+{ id: 'reverse-curl', name: 'Обратные сгибания', nameEn: 'Reverse Curl', group: 'arms', muscle: 'Предплечья', equipment: 'Штанга/Гантели', difficulty: 'medium', desc: 'Сгибания хватом сверху. Акцент на брахиорадиалис (предплечья).', tips: ['Хват сверху', 'Лёгкий вес'] },
+{ id: 'wrist-curl', name: 'Сгибания запястий', nameEn: 'Wrist Curl', group: 'arms', muscle: 'Предплечья', equipment: 'Гантели/Штанга', difficulty: 'easy', desc: 'Предплечья на бёдрах, сгибание кистей с весом.', tips: ['Только движение кистей', 'Медленный темп'] },
+{ id: 'reverse-wrist-curl', name: 'Разгибания запястий', nameEn: 'Reverse Wrist Curl', group: 'arms', muscle: 'Предплечья', equipment: 'Гантели', difficulty: 'easy', desc: 'Разгибание кистей хватом сверху.', tips: ['Лёгкий вес', 'Полная амплитуда'] },
+{ id: 'farmer-curl', name: 'Удержание гантелей', nameEn: 'Static Hold', group: 'arms', muscle: 'Предплечья', equipment: 'Гантели/Гири', difficulty: 'medium', desc: 'Статическое удержание тяжёлых гантелей/гирь в опущенных руках.', tips: ['30-60 секунд', 'Плечи опущены'] },
+{ id: 'tricep-dip', name: 'Отжимания на брусьях (трицепс)', nameEn: 'Tricep Dip', group: 'arms', muscle: 'Трицепс', equipment: 'Брусья', difficulty: 'hard', desc: 'Отжимания на брусьях с вертикальным корпусом. Акцент на трицепс.', tips: ['Корпус вертикален', 'Локти назад'] },
+{ id: 'bench-dip', name: 'Обратные отжимания от скамьи', nameEn: 'Bench Dip', group: 'arms', muscle: 'Трицепс', equipment: 'Скамья', difficulty: 'easy', desc: 'Руки на скамье сзади, ноги вперёд, опускание тела.', tips: ['Локти назад', 'Не слишком глубоко'] },
+{ id: 'french-press', name: 'Французский жим лёжа', nameEn: 'French Press', group: 'arms', muscle: 'Трицепс', equipment: 'Штанга/EZ-гриф', difficulty: 'medium', desc: 'Жим узким хватом из-за головы лёжа.', tips: ['Локти стабильны', 'Полное разгибание'] },
+{ id: 'overhead-tricep-ext', name: 'Разгибания из-за головы стоя', nameEn: 'Overhead Tricep Extension', group: 'arms', muscle: 'Трицепс', equipment: 'Гантель/Гиря', difficulty: 'medium', desc: 'Разгибания руки/двух рук из-за головы стоя или сидя.', tips: ['Локти направлены вверх', 'Растяжение внизу'] },
+{ id: 'skull-crusher', name: 'Разгибания лёжа (череподробилка)', nameEn: 'Skull Crusher', group: 'arms', muscle: 'Трицепс', equipment: 'Штанга/EZ-гриф', difficulty: 'medium', desc: 'Разгибания рук из-за головы лёжа на скамье.', tips: ['Локти стабильны', 'Опускание ко лбу'] },
+{ id: 'tricep-pushdown', name: 'Разгибания с резинкой сверху', nameEn: 'Tricep Pushdown', group: 'arms', muscle: 'Трицепс', equipment: 'Резинка', difficulty: 'easy', desc: 'Разгибания рук с резинкой, закреплённой сверху.', tips: ['Локти прижаты', 'Полное разгибание'] },
+{ id: 'kickback', name: 'Разгибания в наклоне', nameEn: 'Tricep Kickback', group: 'arms', muscle: 'Трицепс', equipment: 'Гантели', difficulty: 'easy', desc: 'Разгибания рук в наклоне. Изоляция трицепса.', tips: ['Плечо параллельно полу', 'Пауза вверху'] },
+{ id: 'diamond-pushup', name: 'Алмазные отжимания', nameEn: 'Diamond Push-Up', group: 'arms', muscle: 'Трицепс', equipment: 'Собственный вес', difficulty: 'hard', desc: 'Отжимания с руками, сложенными в ромб под грудью.', tips: ['Руки под грудью', 'Локти близко к телу'] },
+{ id: 'close-grip-bench-arms', name: 'Жим узким хватом (трицепс)', nameEn: 'Close-Grip Bench', group: 'arms', muscle: 'Трицепс', equipment: 'Штанга, Скамья', difficulty: 'medium', desc: 'Жим штанги узким хватом. Акцент на трицепс.', tips: ['Хват на ширине плеч', 'Локти вдоль тела'] },
+{ id: 'kb-tricep-ext', name: 'Разгибания с гирей из-за головы', nameEn: 'KB Overhead Extension', group: 'arms', muscle: 'Трицепс', equipment: 'Гиря', difficulty: 'medium', desc: 'Разгибания с гирей двумя руками из-за головы.', tips: ['Локти направлены вверх'] },
+{ id: 'bodyweight-tricep-ext', name: 'Разгибания от стены/скамьи', nameEn: 'Bodyweight Tricep Extension', group: 'arms', muscle: 'Трицепс', equipment: 'Скамья/Стена', difficulty: 'easy', desc: 'Разгибания рук от вертикальной поверхности или скамьи.', tips: ['Локти стабильны'] },
+{ id: 'rope-pushdown', name: 'Разгибания с канатом', nameEn: 'Rope Pushdown', group: 'arms', muscle: 'Трицепс', equipment: 'Резинка', difficulty: 'easy', desc: 'Разгибания с «канатом» из резинки, разведение в конце.', tips: ['Разведение в нижней точке'] },
+{ id: 'towel-curl', name: 'Сгибания на полотенце', nameEn: 'Towel Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Полотенце', difficulty: 'medium', desc: 'Сгибания с полотенцем, наступив на его концы. Нестандартный хват.', tips: ['Крепкий хват', 'Контроль'] },
+{ id: 'plate-curl', name: 'Сгибания с блином', nameEn: 'Plate Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Блин', difficulty: 'medium', desc: 'Сгибания с блином от штанги, удерживая его за края.', tips: ['Блин вертикально', 'Контроль'] },
+{ id: 'waiter-curl', name: 'Официантские сгибания', nameEn: 'Waiter Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Сгибания с супинацией в верхней точке (как официант с подносом).', tips: ['Супинация вверху', 'Медленное опускание'] },
+{ id: 'drag-curl', name: 'Drag curl', nameEn: 'Drag Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Штанга', difficulty: 'medium', desc: 'Сгибания со штангой вдоль тела (гриф скользит по торсу).', tips: ['Локти отведены назад', 'Гриф по телу'] },
+{ id: 'richman-curl', name: 'Richman curl', nameEn: 'Richman Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'hard', desc: 'Сгибания с гантелями в наклоне вперёд. Пиковое сокращение.', tips: ['Корпус наклонён', 'Пауза вверху'] },
+{ id: 'cross-body-curl', name: 'Сгибания к противоположному плечу', nameEn: 'Cross-Body Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели', difficulty: 'medium', desc: 'Сгибания с движением гантели к противоположному плечу.', tips: ['Диагональное движение'] },
+{ id: 'incline-hammer', name: 'Молотковые на наклонной скамье', nameEn: 'Incline Hammer Curl', group: 'arms', muscle: 'Бицепс', equipment: 'Гантели, Скамья', difficulty: 'medium', desc: 'Молотковые сгибания на наклонной скамье. Растяжение бицепса.', tips: ['Скамья 45°', 'Ладони друг к другу'] },
+{ id: 'band-tricep-press', name: 'Жим резинки вниз', nameEn: 'Band Tricep Press', group: 'arms', muscle: 'Трицепс', equipment: 'Резинка', difficulty: 'easy', desc: 'Жим резинки вниз из-за головы (имитация блока).', tips: ['Локти стабильны'] },
+{ id: 'diamond-knee-pushup', name: 'Алмазные отжимания с колен', nameEn: 'Diamond Knee Push-Up', group: 'arms', muscle: 'Трицепс', equipment: 'Собственный вес', difficulty: 'easy', desc: 'Алмазные отжимания с опорой на колени. Для начинающих.', tips: ['Руки в ромб', 'Для начинающих'] },
+{ id: 'tricep-dip-negative', name: 'Негативные отжимания на брусьях', nameEn: 'Negative Dip', group: 'arms', muscle: 'Трицепс', equipment: 'Брусья', difficulty: 'medium', desc: 'Прыжок в верхнюю точку + медленное опускание 3-5 сек.', tips: ['Опускание как можно медленнее'] },
+{ id: 'bodyweight-tricep-bench', name: 'Разгибания от скамьи лицом вниз', nameEn: 'Bench Tricep Extension', group: 'arms', muscle: 'Трицепс', equipment: 'Скамья', difficulty: 'medium', desc: 'Руки на скамье, опускание головы ниже скамьи и разгибание.', tips: ['Локти стабильны', 'Контроль'] }
+],
+GROUPS: {
+legs: { name: 'Ноги', icon: '🦵', desc: 'Квадрицепс, ягодицы, задняя поверхность, икры' },
+chest: { name: 'Грудь', icon: '💪', desc: 'Грудные мышцы и жимовые движения' },
+shoulders: { name: 'Плечи', icon: '🏋️', desc: 'Дельтовидные мышцы' },
+back: { name: 'Спина', icon: '🔙', desc: 'Широчайшие, трапеции, разгибатели' },
+core: { name: 'Кор', icon: '🎯', desc: 'Пресс, косые, поясница' },
+arms: { name: 'Руки', icon: '💪', desc: 'Бицепс, трицепс, предплечья' },
+program: { name: '📅 Программа', icon: '📅', desc: 'Месячный комплекс тренировок' }
+},
+MONTHLY_PROGRAM: {
+1: { title: 'Неделя 1 — Базовая силовая подготовка', focus: 'Техника и базовые движения',
+intro: '<h3>🎯 Цели недели</h3><p>Освоение техники базовых упражнений, построение фундамента силы. Работайте на RPE 7–8 (1–3 повторения в запасе).</p><h3 style="margin-top:14px;">⏱️ Разминка</h3><ul><li>3–5 минут лёгкого кардио</li><li>Вращения плеч, таза, коленей</li><li>2 круга: 10 приседаний, 10 ягодичных мостиков, 8 отжиманий, 20 сек планки</li></ul>',
+days: [
+{ title: 'День 1 — Понедельник', focus: 'Ноги, грудь, спина', muscles: 'Квадрицепсы, грудь, широчайшие',
+exercises: [
+{ name: 'Присед со штангой на спине', sets: '4×6–8', exId: 'back-squat' },
+{ name: 'Жим гантелей лёжа', sets: '4×8–12', exId: 'db-bench-press' },
+{ name: 'Тяга штанги в наклоне', sets: '4×8–10', exId: 'barbell-row', desc: 'Штанга в наклоне, тяга к поясу.', equip: 'Штанга' }
+]},
+{ title: 'День 2 — Среда', focus: 'Задняя поверхность, плечи, подтягивания', muscles: 'Бицепс бедра, дельты, широчайшие',
+exercises: [
+{ name: 'Румынская тяга со штангой', sets: '4×8', exId: 'rdl-barbell' },
+{ name: 'Строгий жим штанги стоя', sets: '4×6–8', exId: 'strict-press' },
+{ name: 'Подтягивания', sets: '4×до отказа', exId: 'pullup', desc: 'Почти до отказа. Тяжело — с резинкой.', equip: 'Турник' }
+]},
+{ title: 'День 3 — Пятница', focus: 'Ягодицы, грудь, спина', muscles: 'Ягодицы, грудь, широчайшие',
+exercises: [
+{ name: 'Становая тяга классическая', sets: '4×5', exId: 'conventional-deadlift' },
+{ name: 'Жим гантелей на наклонной скамье 30°', sets: '4×8–10', exId: 'incline-bench-30' },
+{ name: 'Тяга гантели одной рукой к поясу', sets: '4×10/рука', exId: 'db-row', desc: 'Опора на скамью.', equip: 'Гантель, Скамья' }
+]}
+]},
+2: { title: 'Неделя 2 — Односторонняя работа и гипертрофия', focus: 'Баланс, симметрия, объём',
+intro: '<h3>🎯 Цели недели</h3><p>Акцент на односторонние упражнения для устранения дисбаланса. Увеличение объёма для гипертрофии. RPE 7–8.</p>',
+days: [
+{ title: 'День 1 — Понедельник', focus: 'Квадрицепс, грудь, спина', muscles: 'Квадрицепс, грудь, широчайшие',
+exercises: [
+{ name: 'Фронтальный присед со штангой', sets: '4×6–8', exId: 'front-squat' },
+{ name: 'Жим штанги лёжа', sets: '4×6–10', exId: 'bench-press' },
+{ name: 'Тяга гантелей с опорой грудью', sets: '4×10–12', exId: 'chest-supported-row', desc: 'Лёжа лицом вниз на наклонной скамье.', equip: 'Гантели, Скамья' }
+]},
+{ title: 'День 2 — Среда', focus: 'Ягодицы, плечи, трицепс', muscles: 'Ягодицы, квадрицепс, дельты, трицепс',
+exercises: [
+{ name: 'Болгарский сплит-присед с гантелями', sets: '4×8–10/нога', exId: 'bulgarian-split-db' },
+{ name: 'Жим гантелей сидя', sets: '4×8–12', exId: 'seated-db-press' },
+{ name: 'Отжимания на брусьях', sets: '4 подхода', exId: 'dip', note: 'При необходимости — резинка' }
+]},
+{ title: 'День 3 — Пятница', focus: 'Задняя поверхность, спина, плечи', muscles: 'Бицепс бедра, широчайшие, средние дельты',
+exercises: [
+{ name: 'Становая тяга сумо', sets: '4×6–8', exId: 'sumo-deadlift' },
+{ name: 'Подтягивания обратным хватом', sets: '4 подхода', exId: 'chinup', desc: 'Хват снизу.', equip: 'Турник' },
+{ name: 'Разведения гантелей в стороны', sets: '4×12–15', exId: 'lateral-raise' }
+]}
+]},
+3: { title: 'Неделя 3 — Функциональная силовая работа', focus: 'Связки упражнений, контроль техники',
+intro: '<h3>🎯 Цели недели</h3><p>Умеренные веса, акцент на связки упражнений и контроль техники.</p>',
+days: [
+{ title: 'День 1 — Понедельник', focus: 'Ноги, плечи, спина', muscles: 'Квадрицепс, кор, дельты, широчайшие',
+exercises: [
+{ name: 'Присед Зерхера', sets: '4×8', exId: 'zercher-squat' },
+{ name: 'Push press со штангой', sets: '4×6–8', exId: null, desc: 'Жим штанги стоя с подседом.', equip: 'Штанга' },
+{ name: 'Тяга двух гантелей в наклоне', sets: '4×10', exId: 'db-row-both', desc: 'Две гантели, наклон корпуса.', equip: 'Гантели' }
+]},
+{ title: 'День 2 — Среда', focus: 'Грудь, ноги, спина, корпус', muscles: 'Грудь, квадрицепс, широчайшие, кор',
+exercises: [
+{ name: 'Жим штанги с пола', sets: '4×8', exId: 'floor-press' },
+{ name: 'Renegade row', sets: '4×8/сторону', exId: 'renegade-row', desc: 'Тяга гантелей в упоре лёжа.', equip: 'Гантели' },
+{ name: 'Pallof press с резинкой', sets: '4×12/сторону', exId: 'pallof-press', desc: 'Антиротационное упражнение.', equip: 'Резинка' }
+]},
+{ title: 'День 3 — Пятница', focus: 'Задняя цепь, плечи, всё тело', muscles: 'Задняя цепь, дельты, всё тело',
+exercises: [
+{ name: 'Румынская тяга с гантелями', sets: '4×10–12', exId: 'rdl-db' },
+{ name: 'Жим гири одной рукой стоя', sets: '4×8/рука', exId: 'single-arm-kb-press' },
+{ name: 'Dumbbell snatch — рывок гантели', sets: '5×6/рука', exId: null, desc: 'Взрывной подъём гантели над головой.', equip: 'Гантель' }
+]}
+]},
+4: { title: 'Неделя 4 — Силовая плотность и контроль', focus: 'Техника, контроль, без гонки за весом',
+intro: '<h3>🎯 Цели недели</h3><p>Последняя неделя месяца. Работайте технично, оставляя 1–2 повторения в запасе.</p><h3 style="margin-top:14px;">📈 Как прогрессировать дальше</h3><ul><li>Добавьте 2,5–5 кг в упражнениях со штангой</li><li>Либо увеличьте повторения в заданном диапазоне</li><li>Либо сократите отдых на 10–15 секунд</li></ul>',
+days: [
+{ title: 'День 1 — Понедельник', focus: 'Ноги, грудь, спина', muscles: 'Квадрицепс, грудь, широчайшие',
+exercises: [
+{ name: 'Присед со штангой с паузой 2 сек', sets: '5×5', exId: 'pause-squat', note: 'Пауза в полной глубине' },
+{ name: 'Жим гантелей на скамье 45°', sets: '4×8–10', exId: 'incline-bench-45' },
+{ name: 'Тяга Пендлея', sets: '4×6–8', exId: 'pendlay-row', desc: 'Тяга штанги с пола в наклоне.', equip: 'Штанга' }
+]},
+{ title: 'День 2 — Среда', focus: 'Односторонняя работа, плечи, подтягивания', muscles: 'Ноги, плечи, широчайшие, кор',
+exercises: [
+{ name: 'Зашагивания на скамью с гантелями', sets: '4×10/нога', exId: null, desc: 'Высокая скамья (50–75 см).', equip: 'Гантели, Скамья' },
+{ name: 'Жим штанги стоя с паузой', sets: '4×6', exId: 'strict-press', note: 'Пауза 1–2 сек на уровне ключиц' },
+{ name: 'Подтягивания с медленным опусканием', sets: '4 подхода', exId: 'pullup', desc: 'Опускание 3–4 секунды.', equip: 'Турник' }
+]},
+{ title: 'День 3 — Пятница', focus: 'Всё тело, функциональный комплекс', muscles: 'Всё тело',
+exercises: [
+{ name: 'Комплекс — 5 раундов', sets: '5 раундов', exId: null, isComplex: true, note: 'Отдых между раундами 2–3 минуты',
+complex: [
+{ name: 'Power clean со штангой', reps: '6', exId: null, desc: 'Взятие штанги на грудь с пола.' },
+{ name: 'Thruster с гантелями', reps: '10', exId: 'thruster', desc: 'Фронтальный присед + жим.' },
+{ name: 'Подтягивания или тяга резинки', reps: '8–10', exId: 'pullup', desc: 'Тяга резинки сверху вниз как альтернатива.' }
+]}
+]}
+]}
+},
+currentGroup: 'legs',
+searchQuery: '',
+favorites: JSON.parse(localStorage.getItem('fbb_favorites') || '[]'),
+currentWeek: 1,
+exTo1RM: {
+'back-squat': 'backSquat', 'front-squat': 'frontSquat', 'conventional-deadlift': 'deadlift',
+'sumo-deadlift': 'deadlift', 'rdl-barbell': 'deadlift', 'bench-press': 'benchPress',
+'incline-bench-30': 'benchPress', 'incline-bench-45': 'benchPress', 'db-bench-press': 'benchPress',
+'strict-press': 'ohp', 'seated-db-press': 'ohp', 'arnold-press': 'ohp'
+},
+get1RM(exId) {
+const raw = localStorage.getItem(`profile_${getCurrentUser()}`);
+if (!raw) return null;
+try {
+const p = JSON.parse(raw);
+const rmKey = this.exTo1RM[exId];
+if (rmKey && p.maxes && p.maxes[rmKey]) return p.maxes[rmKey].weight;
+} catch(e) {}
+return null;
+},
+init() {
+document.getElementById('statTotal').textContent = this.EXERCISES.length;
+document.getElementById('statGroups').textContent = Object.keys(this.GROUPS).length;
+document.getElementById('favCount').textContent = this.favorites.length;
+this.renderTabs();
+this.renderExercises();
+},
+renderTabs() {
+const tabs = document.getElementById('muscleTabs');
+tabs.innerHTML = Object.entries(this.GROUPS).map(([key, g]) => {
+const count = key === 'program' ? '4 нед' : this.EXERCISES.filter(e => e.group === key).length;
+return `<div class="muscle-tab ${this.currentGroup === key ? 'active' : ''}" onclick="FBBApp.selectGroup('${key}')">
+<span class="count">${count}</span><span class="icon">${g.icon}</span><span class="name">${g.name}</span>
+</div>`;
+}).join('');
+},
+selectGroup(group) {
+this.currentGroup = group;
+this.renderTabs();
+if (group === 'program') {
+document.getElementById('weekSwitcher').classList.remove('hidden');
+document.getElementById('searchInput').parentElement.classList.add('hidden');
+this.renderProgram();
+} else {
+document.getElementById('weekSwitcher').classList.add('hidden');
+document.getElementById('searchInput').parentElement.classList.remove('hidden');
+this.renderExercises();
+}
+},
+renderExercises() {
+const grid = document.getElementById('exerciseGrid');
+let filtered = this.EXERCISES.filter(e => e.group === this.currentGroup);
+if (this.searchQuery) {
+const q = this.searchQuery.toLowerCase();
+filtered = this.EXERCISES.filter(e =>
+e.name.toLowerCase().includes(q) || e.nameEn.toLowerCase().includes(q) ||
+e.muscle.toLowerCase().includes(q) || e.equipment.toLowerCase().includes(q) ||
+e.desc.toLowerCase().includes(q));
+}
+document.getElementById('statShown').textContent = filtered.length;
+if (filtered.length === 0) {
+grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><div>Ничего не найдено</div></div>`;
+return;
+}
+grid.innerHTML = filtered.map(ex => {
+const isFav = this.favorites.includes(ex.id);
+const diffClass = ex.difficulty === 'easy' ? '' : ex.difficulty === 'medium' ? 'medium' : 'hard';
+const diffLabel = { easy: 'Лёгкое', medium: 'Среднее', hard: 'Тяжёлое' }[ex.difficulty];
+return `<div class="exercise-card" onclick="FBBApp.openExercise('${ex.id}')">
+<div class="fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); FBBApp.toggleFav('${ex.id}')">${isFav ? '⭐' : '☆'}</div>
+<div class="ex-name">${ex.name}</div>
+<div class="ex-name-en">${ex.nameEn}</div>
+<div class="ex-tags">
+<span class="tag tag-muscle">${ex.muscle}</span>
+<span class="tag tag-equip">${ex.equipment}</span>
+<span class="tag tag-diff ${diffClass}">${diffLabel}</span>
+</div>
+<div class="ex-desc">${ex.desc.substring(0, 100)}...</div>
+</div>`;
+}).join('');
+},
+toggleFav(id) {
+if (this.favorites.includes(id)) this.favorites = this.favorites.filter(f => f !== id);
+else this.favorites.push(id);
+localStorage.setItem('fbb_favorites', JSON.stringify(this.favorites));
+document.getElementById('favCount').textContent = this.favorites.length;
+this.renderExercises();
+},
+openExercise(id) {
+const ex = this.EXERCISES.find(e => e.id === id);
+if (!ex) return;
+const isFav = this.favorites.includes(ex.id);
+const diffLabel = { easy: 'Лёгкое', medium: 'Среднее', hard: 'Тяжёлое' }[ex.difficulty];
+const diffClass = ex.difficulty === 'easy' ? '' : ex.difficulty === 'medium' ? 'medium' : 'hard';
+let weightInfo = '';
+const oneRM = this.get1RM(ex.id);
+if (oneRM) {
+const w70 = Math.round(oneRM * 0.7 * 2) / 2;
+const w80 = Math.round(oneRM * 0.8 * 2) / 2;
+const w90 = Math.round(oneRM * 0.9 * 2) / 2;
+weightInfo = `
+<div class="modal-section" style="background:rgba(255,0,0,0.05); padding:12px; border-radius:8px; border:1px solid rgba(255,0,0,0.2);">
+<h4>⚖️ Подбор веса из вашего профиля</h4>
+<p style="margin-bottom:8px;">Ваш 1ПМ: <strong style="color:#ff0000; font-size:18px;">${oneRM} кг</strong></p>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<span class="tag" style="background:rgba(255,255,255,0.1); color:#fff; padding:6px 12px;">70% (Объём): <strong>${w70} кг</strong></span>
+<span class="tag" style="background:rgba(255,255,255,0.1); color:#fff; padding:6px 12px;">80% (Сила): <strong>${w80} кг</strong></span>
+<span class="tag" style="background:rgba(255,255,255,0.1); color:#fff; padding:6px 12px;">90% (Интенсивность): <strong>${w90} кг</strong></span>
+</div>
+<p style="font-size:12px; color:#888; margin-top:8px;">* Обновите 1ПМ в разделе "Профиль", если данные устарели.</p>
+</div>`;
+} else {
+weightInfo = `
+<div class="modal-section" style="background:rgba(255,152,0,0.05); padding:12px; border-radius:8px; border:1px solid rgba(255,152,0,0.2);">
+<h4>⚠️ 1ПМ не задан</h4>
+<p style="font-size:13px;">Заполните силовые максимумы в разделе <strong>"Профиль"</strong>, чтобы здесь отображался автоматический подбор рабочих весов.</p>
+</div>`;
+}
+document.getElementById('fbbModalContent').innerHTML = `
+<div class="modal-header">
+<div><div class="name">${ex.name}</div><div class="name-en">${ex.nameEn}</div></div>
+<button class="modal-close" onclick="FBBApp.closeModal()">&times;</button>
+</div>
+<div class="modal-tags">
+<span class="tag tag-muscle">${ex.muscle}</span>
+<span class="tag tag-equip">${ex.equipment}</span>
+<span class="tag tag-diff ${diffClass}">${diffLabel}</span>
+<span class="tag" style="background: rgba(255,255,255,0.1); color: #fff; cursor: pointer;" onclick="FBBApp.toggleFav('${ex.id}'); FBBApp.openExercise('${ex.id}');">
+${isFav ? '⭐ В избранном' : '☆ В избранное'}
+</span>
+</div>
+${weightInfo}
+<div class="modal-section"><h4>📋 Описание</h4><p>${ex.desc}</p></div>
+<div class="modal-section"><h4>💡 Ключевые моменты техники</h4><ul>${ex.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+<div class="btn-row" style="margin-top:16px;">
+<button class="btn btn-blue btn-sm" onclick="FBBApp.logWorkout('${ex.id}', '${ex.name.replace(/'/g, "\\'")}')">📝 Записать в прогресс</button>
+</div>`;
+document.getElementById('fbbModalOverlay').classList.add('show');
+},
+openCustomExercise(el) {
+const desc = el.dataset.desc || '';
+const equip = el.dataset.equip || '';
+const name = el.querySelector('.pe-name').textContent.trim();
+document.getElementById('fbbModalContent').innerHTML = `
+<div class="modal-header">
+<div><div class="name">${name}</div></div>
+<button class="modal-close" onclick="FBBApp.closeModal()">&times;</button>
+</div>
+<div class="modal-tags">
+${equip ? `<span class="tag tag-equip">${equip}</span>` : ''}
+<span class="tag" style="background:rgba(255,152,0,0.2); color:#ffb74d;">Из программы</span>
+</div>
+${desc ? `<div class="modal-section"><h4>📋 Описание</h4><p>${desc}</p></div>` : ''}
+<div class="modal-section"><h4>🎯 Общие рекомендации</h4><ul>
+<li>Начните с лёгкого веса для отработки техники</li>
+<li>Выполняйте в заданном диапазоне повторений</li>
+<li>Контролируйте дыхание: выдох на усилии</li>
+<li>При боли — прекратите упражнение</li>
+</ul></div>`;
+document.getElementById('fbbModalOverlay').classList.add('show');
+},
+closeModal() { document.getElementById('fbbModalOverlay').classList.remove('show'); },
+selectWeek(week) {
+this.currentWeek = week;
+document.querySelectorAll('.week-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.week) === week));
+this.renderProgram();
+},
+renderProgram() {
+const grid = document.getElementById('exerciseGrid');
+const week = this.MONTHLY_PROGRAM[this.currentWeek];
+if (!week) return;
+let html = `<div class="program-intro">${week.intro}</div>`;
+week.days.forEach(day => {
+html += `<div class="program-day">
+<div class="day-header"><div class="day-title">${day.title}</div><div class="day-focus">${day.focus}</div></div>
+<div style="font-size:12px; color:#888; margin-bottom:12px;">🎯 ${day.muscles}</div>`;
+day.exercises.forEach(ex => {
+const clickHandler = ex.exId ? `onclick="FBBApp.openExercise('${ex.exId}')"` : `onclick="FBBApp.openCustomExercise(this)" data-desc="${(ex.desc||'').replace(/"/g,'&quot;')}" data-equip="${(ex.equip||'').replace(/"/g,'&quot;')}"`;
+html += `<div class="program-exercise" ${clickHandler}>
+<div style="flex:1;"><div class="pe-name">${ex.isComplex ? '🔥 ' : ''}${ex.name}</div>
+${ex.note ? `<div class="pe-note">💡 ${ex.note}</div>` : ''}
+${ex.desc && !ex.exId ? `<div class="pe-note">${ex.desc}</div>` : ''}</div>
+<div class="pe-sets">${ex.sets}</div></div>`;
+if (ex.isComplex && ex.complex) {
+html += `<div style="background:rgba(0,0,0,0.4); border-radius:8px; padding:12px; margin-top:8px; margin-bottom:8px;">`;
+ex.complex.forEach((c, i) => {
+const cClick = c.exId ? `onclick="FBBApp.openExercise('${c.exId}')"` : '';
+html += `<div class="program-exercise" style="border-left-color:#ff9800; margin-bottom:6px;" ${cClick}>
+<div style="flex:1;"><div class="pe-name" style="font-size:13px;">${i+1}. ${c.name}</div>
+${c.desc ? `<div class="pe-note">${c.desc}</div>` : ''}</div>
+<div class="pe-sets" style="color:#ff9800;">${c.reps}</div></div>`;
+});
+html += `</div>`;
+}
+});
+if (day.dayNote) html += `<div class="program-notes"><strong>💡 Примечание:</strong> ${day.dayNote}</div>`;
+html += `</div>`;
+});
+html += `<div class="program-day" style="border-left: 4px solid #4caf50;">
+<div class="day-header"><div class="day-title">📋 Общие правила месяца</div></div>
+<div class="program-notes" style="background:rgba(76,175,80,0.08); border-color:#4caf50; color:#81c784;">
+<strong>⏱️ Интенсивность:</strong> RPE 7–8 (1–3 повторения в запасе)<br><br>
+<strong>🕐 Отдых:</strong> Базовые: 2–3 мин • Гантели/гири: 60–120 сек • Круговые: после круга<br><br>
+<strong>📈 Прогрессия:</strong> добавляйте вес ИЛИ повторения ИЛИ сокращайте отдых — но не всё одновременно!<br><br>
+<strong>⚠️ При боли:</strong> в суставах или острой боли в спине/плечах — немедленно прекратите упражнение.
+</div></div>`;
+grid.innerHTML = html;
+document.getElementById('statShown').textContent = week.days.reduce((s, d) => s + d.exercises.length, 0) + ' упражнений';
+},
+logWorkout(exId, exName) {
+const weight = prompt(`Введите рабочий вес для "${exName}" (кг):`);
+if (weight && !isNaN(weight)) {
+ProgressDB.addWeight(exName, parseFloat(weight));
+showToast(`✅ ${exName} (${weight} кг) записан в прогресс!`);
+this.closeModal();
+}
+}
+};
+document.getElementById('searchInput').addEventListener('input', (e) => {
+FBBApp.searchQuery = e.target.value;
+FBBApp.renderExercises();
+});
+document.getElementById('fbbModalOverlay').addEventListener('click', (e) => {
+if (e.target.id === 'fbbModalOverlay') FBBApp.closeModal();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') FBBApp.closeModal(); });
+// ==========================================
+// ТАЙМЕР
+// ==========================================
+const TimerApp = {
+cfg: { workValue: 1, workUnit: 'min', restValue: 30, restUnit: 'sec', rounds: 8, warmup: 10 },
+phases: [], idx: 0, remaining: 0, running: false, finished: false, started: false, stopped: false,
+totalElapsed: 0, workElapsed: 0, restElapsed: 0, lastTick: 0, lastBeepSec: -1, rafId: null, soundOn: true, audioCtx: null, displayMode: 'digital', currentWodId: null, amrapRounds: 0, clockTicksBuilt: false,
+toSeconds(value, unit) { return unit === 'min' ? value * 60 : value; },
+beep(freq, dur, vol = 0.35, type = 'sine') {
+if (!this.soundOn) return;
+try {
+this.audioCtx = this.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+const o = this.audioCtx.createOscillator(), g = this.audioCtx.createGain();
+o.type = type; o.frequency.value = freq;
+g.gain.setValueAtTime(vol, this.audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
+o.connect(g); g.connect(this.audioCtx.destination);
+o.start(); o.stop(this.audioCtx.currentTime + dur);
+} catch(e) {}
+},
+soundWarmup() { this.beep(440, 0.15, 0.3); setTimeout(() => this.beep(550, 0.15, 0.3), 150); setTimeout(() => this.beep(660, 0.25, 0.35), 300); },
+soundWork() { this.beep(700, 0.18, 0.4); setTimeout(() => this.beep(900, 0.22, 0.4), 120); },
+soundRest() { this.beep(330, 0.3, 0.3, 'triangle'); },
+soundStop() { this.beep(500, 0.25, 0.4); setTimeout(() => this.beep(300, 0.35, 0.4), 180); },
+soundFinish() { [0, 150, 300, 450].forEach((d, i) => { setTimeout(() => this.beep([440, 550, 660, 880][i], 0.3, 0.35), d); }); },
+soundTick() { this.beep(1000, 0.08, 0.3); },
+flashScreen() { const f = document.getElementById('flashOverlay'); f.classList.add('active'); setTimeout(() => f.classList.remove('active'), 150); },
+saveCfg() { localStorage.setItem('intervalTimerCfg', JSON.stringify(this.cfg)); },
+loadCfg() { try { const s = localStorage.getItem('intervalTimerCfg'); if (s) this.cfg = Object.assign(this.cfg, JSON.parse(s)); } catch(e){} },
+loadFromWod(wod) {
+this.currentWodId = wod.id; this.amrapRounds = 0;
+document.getElementById('summaryCard').classList.add('hidden');
+document.getElementById('saveWodBtn').style.display = 'none';
+if (wod.format === 'amrap') { this.cfg.workValue = wod.duration; this.cfg.workUnit = 'min'; this.cfg.restValue = 0; this.cfg.restUnit = 'sec'; this.cfg.rounds = 1; this.cfg.warmup = 10; showToast(`⏱️ AMRAP ${wod.duration} мин: ${wod.name}`); }
+else if (wod.format === 'emom') { this.cfg.workValue = 60; this.cfg.workUnit = 'sec'; this.cfg.restValue = 0; this.cfg.restUnit = 'sec'; this.cfg.rounds = wod.duration; this.cfg.warmup = 10; showToast(`⏱️ EMOM ${wod.duration} мин: ${wod.name}`); }
+else if (wod.format === 'fortime') { this.cfg.workValue = 1; this.cfg.workUnit = 'min'; this.cfg.restValue = 0; this.cfg.restUnit = 'sec'; this.cfg.rounds = wod.rounds || 1; this.cfg.warmup = 10; showToast(`⏱️ FOR TIME: ${wod.name}. Нажмите СТОП по завершении`); }
+else if (wod.format === 'rounds') { this.cfg.workValue = 1; this.cfg.workUnit = 'min'; this.cfg.restValue = wod.restBetween ? Math.floor(wod.restBetween/60) : 3; this.cfg.restUnit = 'min'; this.cfg.rounds = wod.rounds || 5; this.cfg.warmup = 10; showToast(`⏱️ ${wod.rounds} раундов: ${wod.name}`); }
+else if (wod.format === 'ladder') { this.cfg.workValue = 1; this.cfg.workUnit = 'min'; this.cfg.restValue = 60; this.cfg.restUnit = 'sec'; this.cfg.rounds = wod.rounds || 10; this.cfg.warmup = 10; showToast(`⏱️ ЛЕСТНИЦА ${wod.rounds} раундов: ${wod.name}`); }
+this.fillInputs(); this.reset();
+},
+buildPhases() {
+const p = []; const workSec = this.toSeconds(this.cfg.workValue, this.cfg.workUnit); const restSec = this.toSeconds(this.cfg.restValue, this.cfg.restUnit);
+if (this.cfg.warmup > 0) p.push({ type: 'warmup', label: '🔥 ПРИГОТОВИТЬСЯ', dur: this.cfg.warmup });
+for (let r = 1; r <= this.cfg.rounds; r++) {
+p.push({ type: 'work', label: '💪 РАБОТА', dur: workSec, round: r });
+if (restSec > 0 && r < this.cfg.rounds) p.push({ type: 'rest', label: '😴 ОТДЫХ', dur: restSec, round: r });
+} return p;
+},
+totalDuration() { return this.phases.reduce((a, p) => a + p.dur, 0); },
+switchDisplay(mode) {
+this.displayMode = mode;
+document.getElementById('digitalDisplay').classList.toggle('hidden', mode !== 'digital');
+document.getElementById('analogDisplay').classList.toggle('hidden', mode !== 'analog');
+document.getElementById('switchDigital').classList.toggle('active', mode === 'digital');
+document.getElementById('switchAnalog').classList.toggle('active', mode === 'analog');
+localStorage.setItem('intervalTimerDisplay', mode);
+if (mode === 'analog' && !this.clockTicksBuilt) this.buildClockTicks();
+this.render();
+},
+buildClockTicks() {
+const g = document.getElementById('clockTicks'); if (!g) return; let html = ''; const cx = 160, cy = 160;
+for (let i = 0; i < 60; i++) {
+const angle = (i * 6 - 90) * Math.PI / 180; const isMajor = i % 5 === 0; const r1 = isMajor ? 118 : 125; const r2 = 133;
+const x1 = cx + r1 * Math.cos(angle); const y1 = cy + r1 * Math.sin(angle); const x2 = cx + r2 * Math.cos(angle); const y2 = cy + r2 * Math.sin(angle);
+html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? '#666' : '#444'}" stroke-width="${isMajor ? 3.5 : 1.5}" stroke-linecap="round"/>`;
+} g.innerHTML = html; this.clockTicksBuilt = true;
+},
+render() {
+const ph = this.phases[this.idx];
+document.body.classList.remove('phase-warmup', 'phase-work', 'phase-rest', 'phase-done', 'phase-stopped');
+let phaseLabel, phaseInfo, timeValue, roundInfo, progress, phaseType;
+const tot = this.totalDuration();
+if (this.finished) { phaseLabel = '🏆 ЗАВЕРШЕНО'; phaseInfo = 'Отличная работа!'; timeValue = fmtTime(this.totalElapsed); roundInfo = `Раундов: ${this.cfg.rounds}`; progress = 1; phaseType = 'done'; document.body.classList.add('phase-done'); }
+else if (this.stopped) { phaseLabel = '⏹ ОСТАНОВЛЕНО'; phaseInfo = 'Тренировка прервана'; timeValue = fmtTime(this.totalElapsed); roundInfo = 'Нажмите СБРОС'; progress = 0; phaseType = 'stopped'; document.body.classList.add('phase-stopped'); }
+else if (!ph) { phaseLabel = 'ГОТОВ К СТАРТУ'; phaseInfo = 'Нажмите СТАРТ'; timeValue = fmtTime(this.phases[0]?.dur || 0); roundInfo = `Раунд 0 / ${this.cfg.rounds}`; progress = 0; }
+else { phaseLabel = ph.label; phaseInfo = `Раунд ${ph.round || 0} / ${this.cfg.rounds}`; timeValue = fmtTime(this.remaining); roundInfo = `Раунд ${ph.round || 0} / ${this.cfg.rounds}`; progress = ph.dur > 0 ? 1 - (this.remaining / ph.dur) : 1; progress = clamp(progress, 0, 1); phaseType = ph.type; document.body.classList.add('phase-' + ph.type); }
+document.getElementById('phaseLabel').textContent = phaseLabel; document.getElementById('phaseInfo').textContent = phaseInfo; document.getElementById('timeText').textContent = timeValue; document.getElementById('roundText').textContent = roundInfo;
+const RING_LEN = 2 * Math.PI * 130; document.getElementById('ringFg').setAttribute('stroke-dasharray', RING_LEN); document.getElementById('ringFg').setAttribute('stroke-dashoffset', RING_LEN * (1 - progress));
+const ringColors = { work: '#cc0000', rest: '#2e7d32', warmup: '#e65100', done: '#888', stopped: '#444' }; document.getElementById('ringFg').setAttribute('stroke', ringColors[phaseType] || '#e0e0e0');
+document.getElementById('cTotal').textContent = tot > 0 ? fmtTime(tot) : '∞'; document.getElementById('cElapsed').textContent = fmtTime(this.totalElapsed); document.getElementById('cLeft').textContent = tot > 0 ? fmtTime(Math.max(0, tot - this.totalElapsed)) : fmtTime(this.totalElapsed);
+if (this.currentWodId && WODLibrary.find(w => w.id === this.currentWodId)?.format === 'amrap') { document.getElementById('roundsCounter').classList.remove('hidden'); document.getElementById('cRounds').textContent = this.amrapRounds; } else { document.getElementById('roundsCounter').classList.add('hidden'); }
+document.getElementById('phaseLabelA').textContent = phaseLabel; document.getElementById('phaseInfoA').textContent = phaseInfo; document.getElementById('timeTextA').textContent = timeValue; document.getElementById('roundTextA').textContent = roundInfo;
+document.getElementById('cTotalA').textContent = tot > 0 ? fmtTime(tot) : '∞'; document.getElementById('cElapsedA').textContent = fmtTime(this.totalElapsed); document.getElementById('cLeftA').textContent = tot > 0 ? fmtTime(Math.max(0, tot - this.totalElapsed)) : fmtTime(this.totalElapsed);
+const angle = -90 + (progress * 360); const hand = document.getElementById('analogHand');
+if (hand) { hand.setAttribute('transform', `rotate(${angle} 160 160)`); const handColors = { work: '#cc0000', rest: '#2e7d32', warmup: '#e65100', done: '#888', stopped: '#444' }; const handColor = handColors[phaseType] || '#888'; hand.setAttribute('stroke', handColor); hand.style.filter = `drop-shadow(0 0 8px ${handColor})`; }
+this.updateButtons();
+},
+updateButtons() {
+['startBtn','startBtnA'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = this.running || this.finished; });
+['pauseBtn','pauseBtnA'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !this.running; });
+['resetBtn','resetBtnA'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = false; });
+['stopBtn','stopBtnA'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !this.started || this.finished; });
+},
+tick() {
+if (!this.running) return; const now = Date.now(); const dt = (now - this.lastTick) / 1000; this.lastTick = now; this.totalElapsed += dt;
+const ph = this.phases[this.idx];
+if (ph) {
+if (ph.type === 'work') this.workElapsed += dt; else if (ph.type === 'rest') this.restElapsed += dt;
+if (ph.dur > 0) { this.remaining -= dt; const sec = Math.ceil(this.remaining); if (sec <= 3 && sec >= 1 && sec !== this.lastBeepSec) { this.lastBeepSec = sec; this.soundTick(); } if (this.remaining <= 0) this.nextPhase(); }
+} this.render(); this.rafId = requestAnimationFrame(() => this.tick());
+},
+nextPhase() {
+this.idx++; this.lastBeepSec = -1; this.flashScreen();
+if (this.currentWodId && WODLibrary.find(w => w.id === this.currentWodId)?.format === 'amrap') {
+const prevPh = this.phases[this.idx - 1];
+if (prevPh && prevPh.type === 'work') { this.amrapRounds++; this.soundWork(); this.remaining = this.cfg.workValue * 60; this.phases.push({ type: 'work', label: '💪 РАБОТА', dur: this.cfg.workValue * 60, round: this.amrapRounds + 1 }); return; }
+}
+if (this.idx >= this.phases.length) { this.finish(); return; }
+const n = this.phases[this.idx]; this.remaining = n.dur;
+if (n.type === 'warmup') this.soundWarmup(); else if (n.type === 'work') this.soundWork(); else if (n.type === 'rest') this.soundRest();
+},
+start() {
+if (this.finished || this.stopped) this.reset();
+if (!this.started) {
+this.phases = this.buildPhases(); if (!this.phases.length) return; this.idx = 0; this.remaining = this.phases[0].dur; this.started = true; this.totalElapsed = 0; this.workElapsed = 0; this.restElapsed = 0; this.amrapRounds = 0; this.flashScreen();
+if (this.phases[0].type === 'warmup') this.soundWarmup(); else if (this.phases[0].type === 'work') this.soundWork();
+} this.running = true; this.lastTick = Date.now(); cancelAnimationFrame(this.rafId); this.rafId = requestAnimationFrame(() => this.tick()); this.render();
+},
+pause() { if (!this.running) return; this.running = false; cancelAnimationFrame(this.rafId); this.render(); },
+reset() {
+this.running = false; this.finished = false; this.started = false; this.stopped = false; cancelAnimationFrame(this.rafId);
+this.idx = 0; this.totalElapsed = 0; this.workElapsed = 0; this.restElapsed = 0; this.lastBeepSec = -1; this.amrapRounds = 0;
+this.phases = this.buildPhases(); this.remaining = this.phases[0]?.dur || 0;
+document.getElementById('summaryCard').classList.add('hidden'); document.getElementById('saveWodBtn').style.display = 'none'; this.render();
+},
+stop() {
+if (!this.started || this.finished) return; this.running = false; cancelAnimationFrame(this.rafId); this.soundStop(); this.flashScreen(); this.stopped = true;
+if (this.totalElapsed > 30) { const wod = this.currentWodId ? WODLibrary.find(w => w.id === this.currentWodId) : null; ProgressDB.addTime(wod ? wod.name : 'Свободная тренировка', Math.round(this.totalElapsed), wod ? 'WOD' : 'Таймер'); }
+showToast('⏹ Тренировка остановлена', true); this.render();
+},
+finish() {
+this.running = false; this.finished = true; cancelAnimationFrame(this.rafId); this.soundFinish(); this.flashScreen();
+document.getElementById('sumTime').textContent = fmtTime(this.totalElapsed);
+const wod = this.currentWodId ? WODLibrary.find(w => w.id === this.currentWodId) : null;
+const modeText = wod ? wod.name : `${this.cfg.workValue} ${this.cfg.workUnit === 'min' ? 'мин' : 'сек'} работа × ${this.cfg.rounds} раундов`;
+document.getElementById('sumMode').textContent = modeText; document.getElementById('sumRounds').textContent = this.amrapRounds || this.cfg.rounds;
+document.getElementById('sumWork').textContent = Math.round(this.workElapsed); document.getElementById('sumRest').textContent = Math.round(this.restElapsed);
+document.getElementById('summaryCard').classList.remove('hidden'); if (this.currentWodId) document.getElementById('saveWodBtn').style.display = 'block';
+ProgressDB.addTime(wod ? wod.name : 'Свободная тренировка', Math.round(this.totalElapsed), wod ? 'WOD' : 'Таймер'); this.render(); document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
+},
+saveAsWod() {
+if (!this.currentWodId) return; const wod = WODLibrary.find(w => w.id === this.currentWodId);
+const resultText = wod.format === 'amrap' ? `${this.amrapRounds} раундов` : fmtTime(this.totalElapsed);
+ProgressDB.addWod({ wodId: this.currentWodId, wodName: wod.name, format: wod.format, rounds: this.amrapRounds || this.cfg.rounds, time: Math.round(this.totalElapsed), resultText });
+showToast('✅ Результат сохранён в прогресс!'); document.getElementById('saveWodBtn').style.display = 'none';
+},
+readInputs() {
+this.cfg.workValue = clamp(parseInt(document.getElementById('workValue').value) || 1, 1, 3600); this.cfg.workUnit = document.getElementById('workUnit').value;
+this.cfg.restValue = clamp(parseInt(document.getElementById('restValue').value) || 0, 0, 3600); this.cfg.restUnit = document.getElementById('restUnit').value;
+this.cfg.rounds = clamp(parseInt(document.getElementById('rounds').value) || 8, 1, 100); this.cfg.warmup = clamp(parseInt(document.getElementById('warmup').value) || 10, 0, 60);
+},
+fillInputs() {
+document.getElementById('workValue').value = this.cfg.workValue; document.getElementById('workUnit').value = this.cfg.workUnit;
+document.getElementById('restValue').value = this.cfg.restValue; document.getElementById('restUnit').value = this.cfg.restUnit;
+document.getElementById('rounds').value = this.cfg.rounds; document.getElementById('warmup').value = this.cfg.warmup;
+},
+exit() { this.pause(); if (this.audioCtx) { try { this.audioCtx.close(); } catch(e){} this.audioCtx = null; } cancelAnimationFrame(this.rafId); this.running = false; },
+init() {
+this.loadCfg(); this.fillInputs(); this.soundOn = localStorage.getItem('intervalTimerSound') !== '0';
+document.getElementById('soundBtn').classList.toggle('active', this.soundOn); document.getElementById('soundBtn').textContent = this.soundOn ? '🔊' : '🔇';
+const savedDisplay = localStorage.getItem('intervalTimerDisplay') || 'digital'; this.switchDisplay(savedDisplay);
+this.phases = this.buildPhases(); this.remaining = this.phases[0]?.dur || 0; this.render();
+}
+};
+['workValue','workUnit','restValue','restUnit','rounds','warmup'].forEach(id => { document.getElementById(id).addEventListener('change', () => { TimerApp.readInputs(); TimerApp.saveCfg(); if (!TimerApp.started) TimerApp.reset(); }); });
+document.getElementById('startBtn').onclick = () => TimerApp.start(); document.getElementById('startBtnA').onclick = () => TimerApp.start();
+document.getElementById('pauseBtn').onclick = () => TimerApp.pause(); document.getElementById('pauseBtnA').onclick = () => TimerApp.pause();
+document.getElementById('resetBtn').onclick = () => TimerApp.reset(); document.getElementById('resetBtnA').onclick = () => TimerApp.reset();
+document.getElementById('stopBtn').onclick = () => TimerApp.stop(); document.getElementById('stopBtnA').onclick = () => TimerApp.stop();
+document.getElementById('againBtn').onclick = () => { TimerApp.reset(); TimerApp.start(); };
+document.getElementById('saveWodBtn').onclick = () => TimerApp.saveAsWod();
+document.getElementById('soundBtn').onclick = () => { TimerApp.soundOn = !TimerApp.soundOn; document.getElementById('soundBtn').classList.toggle('active', TimerApp.soundOn); document.getElementById('soundBtn').textContent = TimerApp.soundOn ? '🔊' : '🔇'; localStorage.setItem('intervalTimerSound', TimerApp.soundOn ? '1' : '0'); if (TimerApp.soundOn) TimerApp.beep(800, 0.1); };
+document.addEventListener('keydown', e => { if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return; if (document.getElementById('timerScreen').classList.contains('hidden')) return; if (e.code === 'Space') { e.preventDefault(); TimerApp.running ? TimerApp.pause() : TimerApp.start(); } if (e.key.toLowerCase() === 'r') TimerApp.reset(); if (e.key.toLowerCase() === 's') TimerApp.stop(); });
+// ==========================================
+// КАЛЕНДАРЬ (ИСПРАВЛЕННЫЙ)
+// ==========================================
+const CalendarApp = {
+currentMonth: new Date().getMonth(), currentYear: new Date().getFullYear(), editMode: false, clickCount: 0, clickTimer: null, editingSubId: null,
+init() { this.renderAll(); },
+getVisits() { return JSON.parse(localStorage.getItem(`visits_${getCurrentUser()}`) || '[]'); },
+saveVisits(visits) { localStorage.setItem(`visits_${getCurrentUser()}`, JSON.stringify(visits)); },
+getSubscriptions() { return JSON.parse(localStorage.getItem(`subscriptions_${getCurrentUser()}`) || '[]'); },
+saveSubscriptions(subs) { localStorage.setItem(`subscriptions_${getCurrentUser()}`, JSON.stringify(subs)); },
+handleTitleClick() {
+this.clickCount++;
+if (this.clickCount === 1) { this.clickTimer = setTimeout(() => { this.clickCount = 0; }, 2000); }
+if (this.clickCount >= 4) {
+clearTimeout(this.clickTimer);
+this.clickCount = 0;
+this.enterEdit();
+}
+},
+enterEdit() {
+this.editMode = true;
+document.getElementById('editBanner').classList.remove('hidden');
+document.getElementById('calendarTitle').innerHTML = '📅 КАЛЕНДАРЬ 🔧';
+document.getElementById('calendarTitle').style.color = '#ff0000';
+this.renderCalendar();
+showToast('🔧 Режим редактирования: кликайте по датам');
+},
+exitEdit() {
+this.editMode = false;
+document.getElementById('editBanner').classList.add('hidden');
+document.getElementById('calendarTitle').innerHTML = '📅 КАЛЕНДАРЬ';
+document.getElementById('calendarTitle').style.color = '#fff';
+this.renderCalendar();
+},
+openSubEditModal() {
+const subs = this.getSubscriptions();
+const active = subs.find(s => s.status === 'active');
+if (active) {
+this.editingSubId = active.id;
+document.getElementById('editTotalVisits').value = active.totalVisits;
+document.getElementById('editUsedVisits').value = active.usedVisits;
+document.getElementById('editStartDate').value = active.startDate;
+} else {
+this.editingSubId = null;
+document.getElementById('editTotalVisits').value = 8;
+document.getElementById('editUsedVisits').value = 0;
+document.getElementById('editStartDate').value = todayStr();
+}
+document.getElementById('subEditModal').classList.add('show');
+},
+closeSubEditModal() {
+document.getElementById('subEditModal').classList.remove('show');
+},
+saveSubEdit() {
+const total = parseInt(document.getElementById('editTotalVisits').value);
+const used = parseInt(document.getElementById('editUsedVisits').value);
+const startDate = document.getElementById('editStartDate').value;
+if (!startDate || isNaN(total) || isNaN(used)) {
+showToast('❌ Заполните все поля', true);
+return;
+}
+const subs = this.getSubscriptions();
+if (this.editingSubId) {
+const active = subs.find(s => s.id == this.editingSubId);
+if (active) {
+active.totalVisits = total;
+active.usedVisits = used;
+active.startDate = startDate;
+active.status = used >= total ? 'used' : 'active';
+}
+} else {
+subs.forEach(s => { if (s.status === 'active') s.status = 'expired'; });
+const newSub = { id: Date.now(), type: `${total} посещений`, totalVisits: total, usedVisits: used, startDate, status: used >= total ? 'used' : 'active', createdAt: new Date().toISOString() };
+subs.push(newSub);
+this.editingSubId = newSub.id;
+}
+this.saveSubscriptions(subs);
+this.closeSubEditModal();
+showToast('✅ Абонемент обновлён!');
+this.renderAll();
+},
+toggleDay(dateStr) {
+if (!this.editMode) return;
+const visits = this.getVisits();
+const idx = visits.indexOf(dateStr);
+if (idx > -1) {
+visits.splice(idx, 1);
+showToast('❌ Посещение удалено', true);
+} else {
+visits.push(dateStr);
+showToast('✅ Посещение добавлено');
+}
+this.saveVisits(visits);
+this.renderCalendar();
+this.renderStatus();
+},
+renderAll() { this.renderStatus(); this.renderCalendar(); this.renderSubscriptions(); },
+renderStatus() {
+const el = (id) => document.getElementById(id);
+const subs = this.getSubscriptions();
+const active = subs.find(s => s.status === 'active');
+const visits = this.getVisits();
+if (el('totalVisits')) el('totalVisits').textContent = visits.length;
+if (active) {
+const visitsLeft = Math.max(0, active.totalVisits - active.usedVisits);
+if (el('subType')) el('subType').textContent = active.type;
+if (el('visitsLeft')) el('visitsLeft').textContent = visitsLeft;
+if (el('usedVisits')) el('usedVisits').textContent = `${active.usedVisits} / ${active.totalVisits}`;
+} else {
+if (el('subType')) el('subType').textContent = 'НЕТ';
+if (el('visitsLeft')) el('visitsLeft').textContent = '—';
+if (el('usedVisits')) el('usedVisits').textContent = '—';
+}
+},
+renderCalendar() {
+const grid = document.getElementById('calGrid');
+const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+document.getElementById('calTitle').textContent = `${monthNames[this.currentMonth]} ${this.currentYear}`;
+const firstDay = new Date(this.currentYear, this.currentMonth, 1);
+const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
+const startDayOfWeek = (firstDay.getDay() + 6) % 7;
+const daysInMonth = lastDay.getDate();
+const visits = this.getVisits();
+const todayDateStr = todayStr();
+grid.innerHTML = '';
+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(d => {
+const el = document.createElement('div');
+el.className = 'cal-day-name';
+el.textContent = d;
+grid.appendChild(el);
+});
+for (let i = 0; i < startDayOfWeek; i++) {
+const el = document.createElement('div');
+el.className = 'cal-day';
+el.style.visibility = 'hidden';
+grid.appendChild(el);
+}
+for (let day = 1; day <= daysInMonth; day++) {
+const date = new Date(this.currentYear, this.currentMonth, day);
+const dateStr = fmtDate(date);
+const el = document.createElement('div');
+el.className = 'cal-day';
+el.textContent = day;
+if (dateStr === todayDateStr) el.classList.add('today');
+if (visits.includes(dateStr)) el.classList.add('visited');
+if (this.editMode) {
+el.classList.add('editable');
+el.onclick = () => this.toggleDay(dateStr);
+}
+grid.appendChild(el);
+}
+},
+renderSubscriptions() {
+const subs = this.getSubscriptions().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+const list = document.getElementById('subList');
+if (!subs.length) { list.innerHTML = '<p style="color:#888;text-align:center;">Нет абонементов</p>'; return; }
+list.innerHTML = subs.map(s => {
+const badge = s.status === 'active' ? 'active' : s.status === 'used' ? 'used' : 'expired';
+const badgeText = s.status === 'active' ? 'Активен' : s.status === 'used' ? 'Исчерпан' : 'Истёк';
+return `<div class="sub-item"><div><div class="title">${s.type}</div><div class="meta">Начало: ${new Date(s.startDate).toLocaleDateString('ru-RU')}<br>Использовано: ${s.usedVisits || 0} из ${s.totalVisits}</div></div><div class="badge ${badge}">${badgeText}</div></div>`;
+}).join('');
+},
+activateSubscription(totalVisits) {
+const subs = this.getSubscriptions();
+subs.forEach(s => { if (s.status === 'active') s.status = 'expired'; });
+const newSub = { id: Date.now(), type: `${totalVisits} посещений`, totalVisits: totalVisits, usedVisits: 0, startDate: todayStr(), status: 'active', createdAt: new Date().toISOString() };
+subs.push(newSub);
+this.saveSubscriptions(subs);
+this.closeSubChoice();
+showToast(`✅ Абонемент на ${totalVisits} посещений активирован!`);
+this.markTodayWorkout();
+this.renderAll();
+},
+showSubChoice() { document.getElementById('subChoiceModal').classList.add('show'); },
+closeSubChoice() { document.getElementById('subChoiceModal').classList.remove('show'); },
+markTodayWorkout() {
+const today = todayStr();
+const visits = this.getVisits();
+if (visits.includes(today)) { showToast('✅ Сегодня уже отмечено!'); return; }
+visits.push(today);
+this.saveVisits(visits);
+const subs = this.getSubscriptions();
+const active = subs.find(s => s.status === 'active');
+if (active) {
+active.usedVisits += 1;
+if (active.usedVisits >= active.totalVisits) active.status = 'used';
+this.saveSubscriptions(subs);
+}
+ProgressDB.addTime('Тренировка (отметка в календаре)', 0, 'Календарь');
+showToast('🎉 Тренировка отмечена!');
+this.renderAll();
+}
+};
+document.getElementById('calendarTitle').addEventListener('click', () => CalendarApp.handleTitleClick());
+document.getElementById('markWorkoutBtn').addEventListener('click', () => {
+if (CalendarApp.editMode) { showToast('⚠️ В режиме редактирования кликайте по дням', true); return; }
+const subs = CalendarApp.getSubscriptions();
+const active = subs.find(s => s.status === 'active');
+if (!active) { CalendarApp.showSubChoice(); return; }
+if (active.usedVisits >= active.totalVisits) {
+active.status = 'used';
+CalendarApp.saveSubscriptions(subs);
+showToast('❌ Лимит посещений исчерпан. Купите новый абонемент.', true);
+CalendarApp.renderAll();
+return;
+}
+CalendarApp.markTodayWorkout();
+});
+document.getElementById('buySubBtn').addEventListener('click', () => { CalendarApp.showSubChoice(); });
+document.getElementById('subChoiceModal').addEventListener('click', (e) => { if (e.target.id === 'subChoiceModal') CalendarApp.closeSubChoice(); });
+document.getElementById('prevMonth').onclick = () => { CalendarApp.currentMonth--; if (CalendarApp.currentMonth < 0) { CalendarApp.currentMonth = 11; CalendarApp.currentYear--; } CalendarApp.renderCalendar(); };
+document.getElementById('nextMonth').onclick = () => { CalendarApp.currentMonth++; if (CalendarApp.currentMonth > 11) { CalendarApp.currentMonth = 0; CalendarApp.currentYear++; } CalendarApp.renderCalendar(); };
+// ==========================================
+// ПРОФИЛЬ
+// ==========================================
+const ProfileApp = {
+exerciseNames: { backSquat: 'Присед со штангой', frontSquat: 'Фронтальный присед', deadlift: 'Становая тяга', benchPress: 'Жим лёжа', ohp: 'Жим стоя', snatch: 'Рывок', cj: 'Толчок' },
+load() {
+const raw = localStorage.getItem(`profile_${getCurrentUser()}`);
+if (!raw) { document.getElementById('name').value = getCurrentUser(); document.getElementById('measureDate').value = todayStr(); this.initPctCalculator(); return; }
+try {
+const p = JSON.parse(raw);
+if (p.name) document.getElementById('name').value = p.name; if (p.age) document.getElementById('age').value = p.age; if (p.gender) document.getElementById('gender').value = p.gender;
+if (p.height) document.getElementById('height').value = p.height; if (p.weight) document.getElementById('weight').value = p.weight; if (p.measureDate) document.getElementById('measureDate').value = p.measureDate;
+if (p.maxes) { document.querySelectorAll('[data-ex]').forEach(inp => { const ex = inp.dataset.ex; if (p.maxes[ex]) { inp.value = p.maxes[ex].weight || ''; const dateInput = document.querySelector(`[data-ex-date="${ex}"]`); if (dateInput && p.maxes[ex].date) dateInput.value = p.maxes[ex].date; } }); }
+['pullups','pushups','abs','plank'].forEach(k => { if (p[k] !== undefined) document.getElementById(k).value = p[k]; });
+} catch(e) { console.error(e); } this.initPctCalculator();
+},
+save() {
+const p = { name: document.getElementById('name').value.trim(), age: parseInt(document.getElementById('age').value) || null, gender: document.getElementById('gender').value, height: parseFloat(document.getElementById('height').value) || null, weight: parseFloat(document.getElementById('weight').value) || null, measureDate: document.getElementById('measureDate').value, maxes: {}, pullups: parseInt(document.getElementById('pullups').value) || null, pushups: parseInt(document.getElementById('pushups').value) || null, abs: parseInt(document.getElementById('abs').value) || null, plank: parseInt(document.getElementById('plank').value) || null, updatedAt: new Date().toISOString() };
+document.querySelectorAll('[data-ex]').forEach(inp => {
+const ex = inp.dataset.ex; const weight = parseFloat(inp.value); const dateInput = document.querySelector(`[data-ex-date="${ex}"]`);
+if (weight > 0) { p.maxes[ex] = { weight, date: dateInput ? dateInput.value : '' }; ProgressDB.addWeight(this.exerciseNames[ex] || ex, weight); }
+});
+if (!p.name) { showToast('❌ Введите имя', true); return; }
+localStorage.setItem(`profile_${getCurrentUser()}`, JSON.stringify(p)); showToast('✅ Профиль сохранён! Веса записаны в прогресс.');
+},
+reset() { if (confirm('Сбросить все данные профиля?')) { localStorage.removeItem(`profile_${getCurrentUser()}`); location.reload(); } },
+export() { const raw = localStorage.getItem(`profile_${getCurrentUser()}`); if (!raw) { showToast('❌ Профиль пуст', true); return; } const blob = new Blob([raw], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `profile_${getCurrentUser()}_${todayStr()}.json`; a.click(); showToast('📤 Файл экспортирован'); },
+initPctCalculator() {
+const select = document.getElementById('pctExercise'); const currentVal = select.value; select.innerHTML = '<option value="">— ВЫБЕРИТЕ УПРАЖНЕНИЕ —</option>';
+document.querySelectorAll('[data-ex]').forEach(inp => {
+const ex = inp.dataset.ex; const weight = parseFloat(inp.value); const option = document.createElement('option');
+option.value = ex; option.textContent = `${this.exerciseNames[ex]} ${weight > 0 ? `(${weight} КГ)` : '(1ПМ НЕ ЗАДАН)'}`;
+if (weight > 0) { option.style.fontWeight = 'bold'; option.style.color = '#fff'; } select.appendChild(option);
+}); if (currentVal) select.value = currentVal;
+}
+};
+function setPct(val) { document.getElementById('pctValue').value = val; calculatePctWeight(); }
+function calculatePctWeight() {
+const exKey = document.getElementById('pctExercise').value; const pct = parseFloat(document.getElementById('pctValue').value); const resultDiv = document.getElementById('pctResult');
+if (!exKey) { resultDiv.style.display = 'none'; document.getElementById('pctOneRM').value = ''; return; }
+const inp = document.querySelector(`[data-ex="${exKey}"]`); const oneRM = parseFloat(inp.value);
+if (!oneRM || oneRM <= 0) { document.getElementById('pctOneRM').value = 'НЕ ЗАДАН'; resultDiv.style.display = 'none'; showToast('⚠️ Укажите 1ПМ', true); return; }
+document.getElementById('pctOneRM').value = oneRM;
+if (pct > 0 && pct <= 100) { document.getElementById('pctWeight').textContent = Math.round((oneRM * (pct / 100)) * 2) / 2; resultDiv.style.display = 'block'; } else { resultDiv.style.display = 'none'; }
+}
+document.getElementById('pctExercise').addEventListener('change', calculatePctWeight);
+document.getElementById('pctValue').addEventListener('input', calculatePctWeight);
+document.querySelectorAll('[data-ex]').forEach(inp => { inp.addEventListener('input', () => { ProfileApp.initPctCalculator(); if (document.getElementById('pctExercise').value === inp.dataset.ex) calculatePctWeight(); }); });
+// ==========================================
+// ПРОГРЕСС
+// ==========================================
+const ProgressApp = {
+activeTab: 'overview', activeMetrics: { squat: true, deadlift: true, bench: true, press: true }, strengthChart: null,
+init() { this.switchTab('overview'); },
+switchTab(tab) {
+this.activeTab = tab; document.querySelectorAll('.progress-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+document.querySelectorAll('.progress-section').forEach(s => s.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active');
+if (tab === 'overview') this.renderOverview(); else if (tab === 'wod') this.renderWodTab(); else if (tab === 'weights') this.renderWeightsTab(); else if (tab === 'time') this.renderTimeTab();
+},
+toggleMetric(el) { const metric = el.dataset.metric; this.activeMetrics[metric] = !this.activeMetrics[metric]; el.classList.toggle('active'); this.createStrengthChart(); },
+renderOverview() {
+const raw = localStorage.getItem(`profile_${getCurrentUser()}`); let maxes = { backSquat: 0, frontSquat: 0, deadlift: 0, benchPress: 0, ohp: 0 };
+if (raw) { try { const p = JSON.parse(raw); if (p.maxes) { if (p.maxes.backSquat?.weight) maxes.backSquat = p.maxes.backSquat.weight; if (p.maxes.frontSquat?.weight) maxes.frontSquat = p.maxes.frontSquat.weight; if (p.maxes.deadlift?.weight) maxes.deadlift = p.maxes.deadlift.weight; if (p.maxes.benchPress?.weight) maxes.benchPress = p.maxes.benchPress.weight; if (p.maxes.ohp?.weight) maxes.ohp = p.maxes.ohp.weight; } } catch(e) {} }
+const activeMaxes = [maxes.backSquat, maxes.frontSquat, maxes.deadlift, maxes.benchPress, maxes.ohp].filter(v => v > 0);
+const avg = activeMaxes.length > 0 ? Math.round(activeMaxes.reduce((a,b)=>a+b,0) / activeMaxes.length) : 0;
+document.getElementById('currentMaxesText').textContent = `* Текущие максимумы: Присед ${maxes.backSquat}кг, Фронтальный ${maxes.frontSquat}кг, Тяга ${maxes.deadlift}кг, Жим ${maxes.benchPress}кг, Жим стоя ${maxes.ohp}кг`;
+const visits = CalendarApp.getVisits(); document.getElementById('progTotalWorkouts').textContent = visits.length;
+const wodHistory = ProgressDB.getWodHistory(); document.getElementById('progTotalWods').textContent = wodHistory.length;
+const favDiv = document.getElementById('favoriteWods');
+if (wodHistory.length === 0) { favDiv.innerHTML = 'Пока нет данных'; } else {
+const counts = {}; wodHistory.forEach(h => { counts[h.wodId] = (counts[h.wodId] || 0) + 1; });
+const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0, 5);
+favDiv.innerHTML = '<div class="wod-stats-grid">' + sorted.map(([id, count]) => { const wod = WODLibrary.find(w => w.id === id); const name = wod ? wod.name : id; return `<div class="wod-stat-card"><div class="val">${count}</div><div class="lbl">${name}</div></div>`; }).join('') + '</div>';
+}
+document.getElementById('progAvg1RM').textContent = `${avg} кг`; this.createStrengthChart();
+},
+renderWodTab() {
+const history = ProgressDB.getWodHistory().sort((a,b) => new Date(b.date) - new Date(a.date)); const list = document.getElementById('progressWodList');
+if (!history.length) { list.innerHTML = '<p style="color:#888;text-align:center;">Нет данных</p>'; return; }
+list.innerHTML = history.map(h => { const wod = WODLibrary.find(w => w.id === h.wodId); const name = wod ? wod.name : h.wodName || 'Неизвестный WOD'; const date = new Date(h.date).toLocaleDateString('ru-RU'); return `<div class="wod-history-item"><div><div class="wod-name">${name}</div><div class="wod-meta">${date}</div></div><div class="wod-result">${h.resultText || fmtTime(h.time || 0)}</div></div>`; }).join('');
+},
+renderWeightsTab() {
+const history = ProgressDB.getWeightHistory().sort((a,b) => new Date(b.date) - new Date(a.date)); const list = document.getElementById('progressWeightList');
+if (!history.length) { list.innerHTML = '<p style="color:#888;text-align:center;">Нет данных. Укажите веса в профиле.</p>'; return; }
+const grouped = {}; history.forEach(h => { if (!grouped[h.exercise] || new Date(h.date) > new Date(grouped[h.exercise].date)) grouped[h.exercise] = h; });
+list.innerHTML = Object.values(grouped).map(h => { const date = new Date(h.date).toLocaleDateString('ru-RU'); return `<div class="weight-entry"><div><div class="we-name">${h.exercise}</div><div class="we-date">${date}</div></div><div class="we-val">${h.weight} кг</div></div>`; }).join('');
+},
+renderTimeTab() {
+const history = ProgressDB.getTimeHistory().sort((a,b) => new Date(b.date) - new Date(a.date)); const statsDiv = document.getElementById('progressTimeStats'); const listDiv = document.getElementById('progressTimeList');
+if (!history.length) { statsDiv.innerHTML = '<p style="color:#888;text-align:center;">Нет данных</p>'; listDiv.innerHTML = '<p style="color:#888;text-align:center;">Нет данных</p>'; return; }
+const totalSec = history.reduce((s, h) => s + (h.durationSec || 0), 0); const totalMin = Math.round(totalSec / 60); const totalH = Math.floor(totalMin / 60); const remainMin = totalMin % 60;
+statsDiv.innerHTML = `<div class="wod-stats-grid"><div class="wod-stat-card"><div class="val">${history.length}</div><div class="lbl">Тренировок</div></div><div class="wod-stat-card"><div class="val">${totalH > 0 ? totalH + 'ч ' : ''}${remainMin}м</div><div class="lbl">Всего времени</div></div><div class="wod-stat-card"><div class="val">${Math.round(totalMin / history.length)}м</div><div class="lbl">Среднее</div></div></div>`;
+listDiv.innerHTML = history.slice(0, 30).map(h => { const date = new Date(h.date).toLocaleDateString('ru-RU'); const time = h.durationSec > 0 ? fmtTime(h.durationSec) : '—'; return `<div class="time-entry"><div><div class="te-name">${h.name}</div><div class="te-meta">${date} • ${h.type || ''}</div></div><div class="te-result">${time}</div></div>`; }).join('');
+},
+createStrengthChart() {
+const ctx = document.getElementById('strengthChart'); if (!ctx) return;
+const raw = localStorage.getItem(`profile_${getCurrentUser()}`);
+let currentMaxes = { backSquat: 0, deadlift: 0, benchPress: 0, ohp: 0 };
+if (raw) {
+try {
+const p = JSON.parse(raw);
+if (p.maxes) {
+if (p.maxes.backSquat) currentMaxes.backSquat = p.maxes.backSquat.weight;
+if (p.maxes.deadlift) currentMaxes.deadlift = p.maxes.deadlift.weight;
+if (p.maxes.benchPress) currentMaxes.benchPress = p.maxes.benchPress.weight;
+if (p.maxes.ohp) currentMaxes.ohp = p.maxes.ohp.weight;
+}
+} catch(e) {}
+}
+const now = new Date();
+const labels = [];
+const monthKeys = [];
+for (let i = 5; i >= 0; i--) {
+const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+labels.push(d.toLocaleString('ru-RU', { month: 'short' }));
+monthKeys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+}
+const exerciseMap = {
+squat: { name: 'Присед', key: 'backSquat', dbNames: ['Присед со штангой', 'Присед со штангой на спине'] },
+deadlift: { name: 'Тяга', key: 'deadlift', dbNames: ['Становая тяга', 'Становая тяга классическая'] },
+bench: { name: 'Жим', key: 'benchPress', dbNames: ['Жим лёжа', 'Жим штанги лёжа'] },
+press: { name: 'Жим стоя', key: 'ohp', dbNames: ['Жим стоя', 'Строгий жим штанги стоя'] }
+};
+const history = ProgressDB.getWeightHistory();
+const datasets = [];
+for (const [metric, info] of Object.entries(exerciseMap)) {
+if (!this.activeMetrics[metric]) continue;
+const data = new Array(6).fill(null);
+const baseline = currentMaxes[info.key] || null;
+history.forEach(h => {
+if (info.dbNames.some(n => h.exercise.includes(n))) {
+const hDate = new Date(h.date);
+const hMonthKey = `${hDate.getFullYear()}-${String(hDate.getMonth() + 1).padStart(2, '0')}`;
+const monthIdx = monthKeys.indexOf(hMonthKey);
+if (monthIdx !== -1) {
+if (data[monthIdx] === null || h.weight > data[monthIdx]) {
+data[monthIdx] = h.weight;
+}
+}
+}
+});
+for (let i = 0; i < 6; i++) {
+if (data[i] === null) data[i] = baseline;
+}
+datasets.push({
+label: info.name,
+data: data,
+borderColor: { squat: '#3b82f6', deadlift: '#ef4444', bench: '#10b981', press: '#a855f7' }[metric],
+backgroundColor: { squat: 'rgba(59,130,246,0.1)', deadlift: 'rgba(239,68,68,0.1)', bench: 'rgba(16,185,129,0.1)', press: 'rgba(168,85,247,0.1)' }[metric],
+borderWidth: 2, tension: 0.3, pointRadius: 4, fill: false
+});
+}
+if (this.strengthChart) this.strengthChart.destroy();
+this.strengthChart = new Chart(ctx, {
+type: 'line',
+data: { labels: labels, datasets: datasets },
+options: {
+responsive: true, maintainAspectRatio: false,
+plugins: {
+legend: { display: true, labels: { color: '#cbd5e1' } },
+tooltip: { backgroundColor: '#1e293b', callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y ? ctx.parsed.y + ' кг' : 'Нет данных'}` } }
+},
+scales: {
+x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+y: { ticks: { color: '#94a3b8', callback: (v) => v ? v + ' кг' : '' }, grid: { color: '#334155' } }
+}
+}
+});
+}
+};
+// ==========================================
+// ФОРМА ОБРАТНОЙ СВЯЗИ
+// ==========================================
+const FeedbackApp = {
+send(e) {
+e.preventDefault(); const type = document.getElementById('fbType').value; const section = document.getElementById('fbSection').value; const subject = document.getElementById('fbSubject').value.trim(); const message = document.getElementById('fbMessage').value.trim(); const email = document.getElementById('fbEmail').value.trim();
+if (!subject || !message) { showToast('❌ Заполните тему и описание', true); return; }
+const typeLabels = { bug: '🐛 Ошибка', feature: '✨ Доработка', idea: '💡 Идея', other: '📌 Другое' };
+const sectionLabels = { general: 'Общее', auth: 'Авторизация', wod: 'Кроссфит WOD', fbb: 'Функциональный бодибилдинг', timer: 'Таймер', calendar: 'Календарь', progress: 'Прогресс', profile: 'Профиль' };
+const user = getCurrentUser();
+const body = `Тип: ${typeLabels[type]}
+Раздел: ${sectionLabels[section]}
+Пользователь: ${user}
+${message}
+---
+Email для связи: ${email || 'не указан'}`;
+const mailtoLink = `mailto:alexandr.dedurin@mail.ru?subject=${encodeURIComponent('[Кроссфит Дневник] ' + subject)}&body=${encodeURIComponent(body)}`;
+window.location.href = mailtoLink; showToast('📧 Открыт почтовый клиент. Нажмите "Отправить" в нём.');
+},
+clear() { document.getElementById('feedbackForm').reset(); showToast('🗑️ Форма очищена'); }
+};
+</script>
+
+<!-- ==========================================
+PWA: УСТАНОВКА + SERVICE WORKER
+========================================== -->
+<script>
+const PWA = {
+  deferredPrompt: null,
+  isIOS: /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  isStandalone: window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true,
+
+  init() {
+    const btn = document.getElementById('installBtn');
+    if (!btn) return;
+    if (this.isStandalone) { btn.classList.add('hidden'); return; }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this.deferredPrompt = e;
+      btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this.deferredPrompt = null;
+      btn.classList.add('hidden');
+      showToast('✅ Приложение установлено!');
+    });
+
+    if (this.isIOS) {
+      btn.classList.remove('hidden');
+      const hint = document.getElementById('installHint');
+      if (hint) hint.textContent = 'Инструкция для iPhone';
+    }
+
+    btn.addEventListener('click', () => this.install());
+  },
+
+  async install() {
+    if (this.deferredPrompt) {
+      this.deferredPrompt.prompt();
+      const { outcome } = await this.deferredPrompt.userChoice;
+      if (outcome === 'accepted') showToast('✅ Установка началась');
+      this.deferredPrompt = null;
+      return;
+    }
+    if (this.isIOS) {
+      alert(`Установка на iPhone / iPad:
+
+1. Откройте сайт в Safari
+2. Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх)
+3. Выберите «На экран "Домой"»
+4. Нажмите «Добавить»`);
+      return;
+    }
+    if (this.isStandalone) {
+      showToast('✅ Приложение уже установлено');
+      return;
+    }
+    showToast('Откройте меню браузера (⋮) → «Установить приложение»', true);
+  },
+
+  registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' &&
+        location.hostname !== 'localhost' &&
+        location.hostname !== '127.0.0.1') {
+      console.log('ℹ️ Service Worker требует HTTPS');
+      return;
+    }
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => {
+        console.log('✅ SW registered:', reg.scope);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              const timerRunning = typeof TimerApp !== 'undefined' && TimerApp.running;
+              if (!timerRunning && confirm('🔄 Доступна новая версия дневника. Обновить сейчас?')) {
+                nw.postMessage('SKIP_WAITING');
+                location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch(err => console.log('❌ SW failed:', err));
+  }
+};
+
+window.addEventListener('load', () => {
+PWA.init();
+PWA.registerSW();
+});
+</script>
+</body>
+</html>

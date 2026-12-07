@@ -1,0 +1,22 @@
+{
+  "name": "Дневник CrossFit & FBB",
+  "short_name": "CF_Diary",
+  "description": "Персональный дневник тренировок Дедурина А.В.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#1f1f1f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
