@@ -6,35 +6,36 @@
 <title>Кроссфит Дневник — WOD, FBB, 1ПМ</title>
 <meta name="description" content="Дневник тренировок по кроссфиту и функциональному бодибилдингу: WOD-комплексы, интервальный таймер, расчёт 1ПМ и рабочих весов, календарь посещений и прогресс.">
 <meta name="author" content="Dedurin A.V">
-
-<!-- ===== PWA ===== -->
+<!-- ===== PWA: Основные ===== -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0f0f0f">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Кроссфит Дневник">
+<!-- ===== PWA: Windows ===== -->
 <meta name="msapplication-TileColor" content="#0f0f0f">
-
-<!-- ===== iOS / Safari ===== -->
+<meta name="msapplication-config" content="/browserconfig.xml">
+<!-- ===== PWA: iOS / Safari ===== -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Дневник">
-<link rel="apple-touch-icon" href="./icons/icon-180.png">
-
+<meta name="apple-mobile-web-app-title" content="CF Дневник">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="./icons/icon-120.png">
 <!-- ===== Иконки ===== -->
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBmMGYwZiIgcng9Ijk2Ii8+PHJlY3QgeD0iNjQiIHk9IjIyNCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iIzU1NSIvPjxyZWN0IHg9IjExMiIgeT0iMTkyIiB3aWR0aD0iMzIiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzg4OCIvPjxyZWN0IHg9IjE0NCIgeT0iMjQwIiB3aWR0aD0iMjI0IiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjM2OCIgeT0iMTkyIiB3aWR0aD0iMzIiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzg4OCIvPjxyZWN0IHg9IjQwMCIgeT0iMjI0IiB3aWR0aD0iNDgiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjNTU1Ii8+PHJlY3QgeD0iOTYiIHk9IjIwOCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTIiIGZpbGw9IiNjYzAwMDAiLz48cmVjdCB4PSIzNTIiIHk9IjIwOCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTIiIGZpbGw9IiNjYzAwMDAiLz48L3N2Zz4=">
-
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="mask-icon" href="./icons/safari-pinned-tab.svg" color="#cc0000">
 <!-- ===== Библиотеки ===== -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-  /* ===== PWA / установка ===== */
+/* ===== PWA / установка ===== */
 @media (display-mode: standalone) {
-  body {
-    padding-top: calc(env(safe-area-inset-top) + 14px);
-    padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
-  }
+body { padding-top: calc(env(safe-area-inset-top) + 14px); padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
 }
 .btn-install { border-top: 3px solid #4caf50; }
 .btn-install .menu-title { color: #a5d6a7; }
@@ -365,10 +366,10 @@ body { padding: 12px; }
 <button class="logout-btn" id="logoutBtn">ВЫЙТИ</button>
 </div>
 <div class="menu-grid">
-  <button class="menu-btn btn-install hidden" id="installBtn">
-  <span class="menu-icon">📲</span>
-  <span class="menu-title">Установить на телефон</span>
-  <span class="install-hint" id="installHint">Работает без интернета</span>
+<button class="menu-btn btn-install hidden" id="installBtn">
+<span class="menu-icon">📲</span>
+<span class="menu-title">Установить на телефон</span>
+<span class="install-hint" id="installHint">Работает без интернета</span>
 </button>
 <button class="menu-btn btn-scan" onclick="showToast('📷 Сканирование будет доступно скоро', true)"><span class="menu-icon">📷</span><span class="menu-title">Сканирование от тренера</span></button>
 <button class="menu-btn btn-workout" onclick="showScreen('wodScreen'); WODApp.renderList();"><span class="menu-icon">🏋️</span><span class="menu-title">Кроссфит тренировка</span></button>
@@ -459,9 +460,7 @@ body { padding: 12px; }
 <div class="phase-info-wrap"><div class="phase-info" id="phaseInfoA">Нажмите СТАРТ</div></div>
 <div class="analog-clock-wrap">
 <svg class="analog-clock" viewBox="0 0 320 320" id="analogClock">
-<defs>
-<radialGradient id="clockBg"><stop offset="0%" stop-color="rgba(255,255,255,0.05)"/><stop offset="100%" stop-color="rgba(0,0,0,0.5)"/></radialGradient>
-</defs>
+<defs><radialGradient id="clockBg"><stop offset="0%" stop-color="rgba(255,255,255,0.05)"/><stop offset="100%" stop-color="rgba(0,0,0,0.5)"/></radialGradient></defs>
 <circle cx="160" cy="160" r="150" fill="url(#clockBg)" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
 <circle cx="160" cy="160" r="135" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
 <g id="clockTicks"></g>
@@ -524,24 +523,11 @@ body { padding: 12px; }
 <h3>КАЛЕНДАРЬ ПОСЕЩЕНИЙ</h3>
 <button class="workout-success-btn" id="markWorkoutBtn">✅ ТРЕНИРОВКА ПРОШЛА УСПЕШНО</button>
 <button class="buy-sub-btn" id="buySubBtn">+ КУПИТЬ АБОНЕМЕНТ</button>
-<!-- БЛОК СТАТУСА АБОНЕМЕНТА (ДОБАВЛЕНО) -->
 <div class="status-grid">
-<div class="status-card">
-<div class="val" id="totalVisits">0</div>
-<div class="lbl">Всего посещений</div>
-</div>
-<div class="status-card">
-<div class="val" id="subType">—</div>
-<div class="lbl">Абонемент</div>
-</div>
-<div class="status-card">
-<div class="val" id="visitsLeft">—</div>
-<div class="lbl">Осталось</div>
-</div>
-<div class="status-card">
-<div class="val" id="usedVisits">—</div>
-<div class="lbl">Использовано</div>
-</div>
+<div class="status-card"><div class="val" id="totalVisits">0</div><div class="lbl">Всего посещений</div></div>
+<div class="status-card"><div class="val" id="subType">—</div><div class="lbl">Абонемент</div></div>
+<div class="status-card"><div class="val" id="visitsLeft">—</div><div class="lbl">Осталось</div></div>
+<div class="status-card"><div class="val" id="usedVisits">—</div><div class="lbl">Использовано</div></div>
 </div>
 <div class="cal-header">
 <div class="cal-nav"><button id="prevMonth">‹</button><button id="nextMonth">›</button></div>
@@ -560,16 +546,8 @@ body { padding: 12px; }
 <h3>🎫 ВЫБОР АБОНЕМЕНТА</h3>
 <p>Выберите тип абонемента для активации:</p>
 <div class="sub-choice-options">
-<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(8)">
-<div class="big">8</div>
-<div class="lbl">посещений</div>
-<div class="price">Стандарт</div>
-</div>
-<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(12)">
-<div class="big">12</div>
-<div class="lbl">посещений</div>
-<div class="price">Выгодный</div>
-</div>
+<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(8)"><div class="big">8</div><div class="lbl">посещений</div><div class="price">Стандарт</div></div>
+<div class="sub-choice-card" onclick="CalendarApp.activateSubscription(12)"><div class="big">12</div><div class="lbl">посещений</div><div class="price">Выгодный</div></div>
 </div>
 <button class="btn btn-gray" onclick="CalendarApp.closeSubChoice()">ОТМЕНА</button>
 </div>
@@ -626,16 +604,10 @@ body { padding: 12px; }
 </div>
 </div>
 <div class="progress-section" id="tab-wod">
-<div class="card">
-<h3>🏋️ ИСТОРИЯ WOD-ТРЕНИРОВОК</h3>
-<div id="progressWodList" class="wod-history-list"><p style="color:#888;text-align:center;">Нет данных</p></div>
-</div>
+<div class="card"><h3>🏋️ ИСТОРИЯ WOD-ТРЕНИРОВОК</h3><div id="progressWodList" class="wod-history-list"><p style="color:#888;text-align:center;">Нет данных</p></div></div>
 </div>
 <div class="progress-section" id="tab-weights">
-<div class="card">
-<h3>🏋️ ПРОГРЕСС ПО ВЕСАМ (1ПМ)</h3>
-<div id="progressWeightList"></div>
-</div>
+<div class="card"><h3>🏋️ ПРОГРЕСС ПО ВЕСАМ (1ПМ)</h3><div id="progressWeightList"></div></div>
 </div>
 <div class="progress-section" id="tab-time">
 <div class="card">
@@ -709,6 +681,7 @@ body { padding: 12px; }
 <div class="btn-row">
 <button class="btn btn-gray" style="flex:1" onclick="ProfileApp.reset()">🔄 СБРОСИТЬ</button>
 <button class="btn btn-blue" style="flex:1" onclick="ProfileApp.export()">📤 ЭКСПОРТ</button>
+<button class="btn btn-orange" style="flex:1" onclick="ProfileApp.importData()">📥 ИМПОРТ</button>
 </div>
 </div>
 </div>
@@ -819,7 +792,13 @@ save(data) { localStorage.setItem(this.getKey(), JSON.stringify(data)); },
 empty() { return { wodHistory: [], weightHistory: [], timeHistory: [] }; },
 addWod(result) { const data = this.load(); data.wodHistory.push({...result, date: new Date().toISOString()}); this.save(data); },
 addWeight(exercise, weight) { const data = this.load(); data.weightHistory.push({ exercise, weight, date: new Date().toISOString() }); this.save(data); },
-addTime(name, durationSec, type) { const data = this.load(); data.timeHistory.push({ name, durationSec, type, date: new Date().toISOString() }); this.save(data); },
+addTime(name, durationSec, type) {
+// 🔧 FIX #4: не добавляем нулевые записи (засоряют историю)
+if (durationSec <= 0) return;
+const data = this.load();
+data.timeHistory.push({ name, durationSec, type, date: new Date().toISOString() });
+this.save(data);
+},
 getWodHistory() { return this.load().wodHistory || []; },
 getWeightHistory() { return this.load().weightHistory || []; },
 getTimeHistory() { return this.load().timeHistory || []; }
@@ -988,6 +967,7 @@ return `<div class="wod-history-item"><div><div class="wod-name">${name}</div><d
 };
 // ==========================================
 // ФУНКЦИОНАЛЬНЫЙ БОДИБИЛДИНГ (FBB APP)
+// 🔧 FIX #1: favorites теперь привязаны к пользователю через геттер/сеттер
 // ==========================================
 const FBBApp = {
 EXERCISES: [
@@ -1266,7 +1246,14 @@ complex: [
 },
 currentGroup: 'legs',
 searchQuery: '',
-favorites: JSON.parse(localStorage.getItem('fbb_favorites') || '[]'),
+// 🔧 FIX #1: favorites через геттер/сеттер — привязка к пользователю
+get favorites() {
+try { return JSON.parse(localStorage.getItem(`fbb_favorites_${getCurrentUser()}`) || '[]'); }
+catch(e) { return []; }
+},
+set favorites(val) {
+localStorage.setItem(`fbb_favorites_${getCurrentUser()}`, JSON.stringify(val));
+},
 currentWeek: 1,
 exTo1RM: {
 'back-squat': 'backSquat', 'front-squat': 'frontSquat', 'conventional-deadlift': 'deadlift',
@@ -1328,8 +1315,9 @@ if (filtered.length === 0) {
 grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><div>Ничего не найдено</div></div>`;
 return;
 }
+const favs = this.favorites; // 🔧 FIX #1: читаем через геттер
 grid.innerHTML = filtered.map(ex => {
-const isFav = this.favorites.includes(ex.id);
+const isFav = favs.includes(ex.id);
 const diffClass = ex.difficulty === 'easy' ? '' : ex.difficulty === 'medium' ? 'medium' : 'hard';
 const diffLabel = { easy: 'Лёгкое', medium: 'Среднее', hard: 'Тяжёлое' }[ex.difficulty];
 return `<div class="exercise-card" onclick="FBBApp.openExercise('${ex.id}')">
@@ -1346,9 +1334,13 @@ return `<div class="exercise-card" onclick="FBBApp.openExercise('${ex.id}')">
 }).join('');
 },
 toggleFav(id) {
-if (this.favorites.includes(id)) this.favorites = this.favorites.filter(f => f !== id);
-else this.favorites.push(id);
-localStorage.setItem('fbb_favorites', JSON.stringify(this.favorites));
+// 🔧 FIX #1: работаем через геттер/сеттер
+const favs = this.favorites;
+if (favs.includes(id)) {
+this.favorites = favs.filter(f => f !== id);
+} else {
+this.favorites = [...favs, id];
+}
 document.getElementById('favCount').textContent = this.favorites.length;
 this.renderExercises();
 },
@@ -1492,6 +1484,7 @@ if (e.target.id === 'fbbModalOverlay') FBBApp.closeModal();
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') FBBApp.closeModal(); });
 // ==========================================
 // ТАЙМЕР
+// 🔧 FIX #11: проверка на повторное сохранение WOD
 // ==========================================
 const TimerApp = {
 cfg: { workValue: 1, workUnit: 'min', restValue: 30, restUnit: 'sec', rounds: 8, warmup: 10 },
@@ -1632,7 +1625,18 @@ document.getElementById('summaryCard').classList.remove('hidden'); if (this.curr
 ProgressDB.addTime(wod ? wod.name : 'Свободная тренировка', Math.round(this.totalElapsed), wod ? 'WOD' : 'Таймер'); this.render(); document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
 },
 saveAsWod() {
-if (!this.currentWodId) return; const wod = WODLibrary.find(w => w.id === this.currentWodId);
+if (!this.currentWodId) return;
+// 🔧 FIX #11: проверка на повторное сохранение
+const history = ProgressDB.getWodHistory();
+const recentSave = history.find(h =>
+h.wodId === this.currentWodId &&
+Math.abs(new Date(h.date) - new Date()) < 60000
+);
+if (recentSave) {
+showToast('⚠️ Этот WOD уже сохранён недавно', true);
+return;
+}
+const wod = WODLibrary.find(w => w.id === this.currentWodId);
 const resultText = wod.format === 'amrap' ? `${this.amrapRounds} раундов` : fmtTime(this.totalElapsed);
 ProgressDB.addWod({ wodId: this.currentWodId, wodName: wod.name, format: wod.format, rounds: this.amrapRounds || this.cfg.rounds, time: Math.round(this.totalElapsed), resultText });
 showToast('✅ Результат сохранён в прогресс!'); document.getElementById('saveWodBtn').style.display = 'none';
@@ -1665,7 +1669,12 @@ document.getElementById('saveWodBtn').onclick = () => TimerApp.saveAsWod();
 document.getElementById('soundBtn').onclick = () => { TimerApp.soundOn = !TimerApp.soundOn; document.getElementById('soundBtn').classList.toggle('active', TimerApp.soundOn); document.getElementById('soundBtn').textContent = TimerApp.soundOn ? '🔊' : '🔇'; localStorage.setItem('intervalTimerSound', TimerApp.soundOn ? '1' : '0'); if (TimerApp.soundOn) TimerApp.beep(800, 0.1); };
 document.addEventListener('keydown', e => { if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return; if (document.getElementById('timerScreen').classList.contains('hidden')) return; if (e.code === 'Space') { e.preventDefault(); TimerApp.running ? TimerApp.pause() : TimerApp.start(); } if (e.key.toLowerCase() === 'r') TimerApp.reset(); if (e.key.toLowerCase() === 's') TimerApp.stop(); });
 // ==========================================
-// КАЛЕНДАРЬ (ИСПРАВЛЕННЫЙ)
+// КАЛЕНДАРЬ
+// 🔧 FIX #2: удаление посещения с учётом даты абонемента
+// 🔧 FIX #3: покупка абонемента без автоотметки
+// 🔧 FIX #4: убрано засорение истории нулевыми записями
+// 🔧 FIX #6: валидация редактирования абонемента
+// 🔧 FIX #10: предупреждение о дате в будущем
 // ==========================================
 const CalendarApp = {
 currentMonth: new Date().getMonth(), currentYear: new Date().getFullYear(), editMode: false, clickCount: 0, clickTimer: null, editingSubId: null,
@@ -1700,7 +1709,7 @@ this.renderCalendar();
 },
 openSubEditModal() {
 const subs = this.getSubscriptions();
-const active = subs.find(s => s.status === 'active');
+const active = subs.find(s => s.status === 'active') || subs.find(s => s.status === 'used');
 if (active) {
 this.editingSubId = active.id;
 document.getElementById('editTotalVisits').value = active.totalVisits;
@@ -1721,9 +1730,18 @@ saveSubEdit() {
 const total = parseInt(document.getElementById('editTotalVisits').value);
 const used = parseInt(document.getElementById('editUsedVisits').value);
 const startDate = document.getElementById('editStartDate').value;
+// 🔧 FIX #6: валидация
 if (!startDate || isNaN(total) || isNaN(used)) {
 showToast('❌ Заполните все поля', true);
 return;
+}
+if (used > total) {
+showToast('❌ Использовано не может быть больше всего', true);
+return;
+}
+// 🔧 FIX #10: предупреждение о дате в будущем
+if (startDate > todayStr()) {
+if (!confirm('⚠️ Дата начала в будущем. Продолжить?')) return;
 }
 const subs = this.getSubscriptions();
 if (this.editingSubId) {
@@ -1749,14 +1767,39 @@ toggleDay(dateStr) {
 if (!this.editMode) return;
 const visits = this.getVisits();
 const idx = visits.indexOf(dateStr);
+const subs = this.getSubscriptions();
+const active = subs.find(s => s.status === 'active' || s.status === 'used');
 if (idx > -1) {
 visits.splice(idx, 1);
+// 🔧 FIX #2: уменьшаем usedVisits только если посещение было после начала абонемента
+if (active && active.usedVisits > 0) {
+const visitDate = new Date(dateStr);
+const subStart = new Date(active.startDate);
+if (visitDate >= subStart) {
+active.usedVisits -= 1;
+if (active.status === 'used' && active.usedVisits < active.totalVisits) {
+active.status = 'active';
+}
+}
+}
 showToast('❌ Посещение удалено', true);
 } else {
 visits.push(dateStr);
+// 🔧 FIX #2: увеличиваем только если дата >= начала абонемента и есть лимит
+if (active) {
+const visitDate = new Date(dateStr);
+const subStart = new Date(active.startDate);
+if (visitDate >= subStart && active.usedVisits < active.totalVisits) {
+active.usedVisits += 1;
+if (active.usedVisits >= active.totalVisits) {
+active.status = 'used';
+}
+}
+}
 showToast('✅ Посещение добавлено');
 }
 this.saveVisits(visits);
+this.saveSubscriptions(subs);
 this.renderCalendar();
 this.renderStatus();
 },
@@ -1834,7 +1877,7 @@ subs.push(newSub);
 this.saveSubscriptions(subs);
 this.closeSubChoice();
 showToast(`✅ Абонемент на ${totalVisits} посещений активирован!`);
-this.markTodayWorkout();
+// 🔧 FIX #3: убрали this.markTodayWorkout() — пользователь сам отметит тренировку
 this.renderAll();
 },
 showSubChoice() { document.getElementById('subChoiceModal').classList.add('show'); },
@@ -1852,7 +1895,7 @@ active.usedVisits += 1;
 if (active.usedVisits >= active.totalVisits) active.status = 'used';
 this.saveSubscriptions(subs);
 }
-ProgressDB.addTime('Тренировка (отметка в календаре)', 0, 'Календарь');
+// 🔧 FIX #4: убрали ProgressDB.addTime с 0 — не засоряем историю
 showToast('🎉 Тренировка отмечена!');
 this.renderAll();
 }
@@ -1878,54 +1921,212 @@ document.getElementById('prevMonth').onclick = () => { CalendarApp.currentMonth-
 document.getElementById('nextMonth').onclick = () => { CalendarApp.currentMonth++; if (CalendarApp.currentMonth > 11) { CalendarApp.currentMonth = 0; CalendarApp.currentYear++; } CalendarApp.renderCalendar(); };
 // ==========================================
 // ПРОФИЛЬ
+// 🔧 FIX #5: предупреждение о несохранённых изменениях
+// 🔧 FIX #7: полный экспорт всех данных + импорт
+// 🔧 FIX #8: выборочный сброс
+// 🔧 FIX #9: точный расчёт возраста
 // ==========================================
 const ProfileApp = {
 exerciseNames: { backSquat: 'Присед со штангой', frontSquat: 'Фронтальный присед', deadlift: 'Становая тяга', benchPress: 'Жим лёжа', ohp: 'Жим стоя', snatch: 'Рывок', cj: 'Толчок' },
+_dirtyFlag: false, // 🔧 FIX #5
 load() {
 const raw = localStorage.getItem(`profile_${getCurrentUser()}`);
-if (!raw) { document.getElementById('name').value = getCurrentUser(); document.getElementById('measureDate').value = todayStr(); this.initPctCalculator(); return; }
+const users = JSON.parse(localStorage.getItem('cf_users') || '[]');
+const currentUserObj = users.find(u => u.username.toLowerCase() === getCurrentUser().toLowerCase());
+this._dirtyFlag = false;
+if (!raw) {
+if (currentUserObj) {
+document.getElementById('name').value = currentUserObj.firstName || getCurrentUser();
+if (currentUserObj.gender) document.getElementById('gender').value = currentUserObj.gender;
+if (currentUserObj.birthDate) {
+// 🔧 FIX #9: точный расчёт возраста
+const birth = new Date(currentUserObj.birthDate);
+const today = new Date();
+let age = today.getFullYear() - birth.getFullYear();
+const monthDiff = today.getMonth() - birth.getMonth();
+if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+age--;
+}
+document.getElementById('age').value = age > 0 ? age : '';
+}
+} else {
+document.getElementById('name').value = getCurrentUser();
+}
+document.getElementById('measureDate').value = todayStr();
+this.initPctCalculator();
+return;
+}
 try {
 const p = JSON.parse(raw);
-if (p.name) document.getElementById('name').value = p.name; if (p.age) document.getElementById('age').value = p.age; if (p.gender) document.getElementById('gender').value = p.gender;
-if (p.height) document.getElementById('height').value = p.height; if (p.weight) document.getElementById('weight').value = p.weight; if (p.measureDate) document.getElementById('measureDate').value = p.measureDate;
-if (p.maxes) { document.querySelectorAll('[data-ex]').forEach(inp => { const ex = inp.dataset.ex; if (p.maxes[ex]) { inp.value = p.maxes[ex].weight || ''; const dateInput = document.querySelector(`[data-ex-date="${ex}"]`); if (dateInput && p.maxes[ex].date) dateInput.value = p.maxes[ex].date; } }); }
-['pullups','pushups','abs','plank'].forEach(k => { if (p[k] !== undefined) document.getElementById(k).value = p[k]; });
-} catch(e) { console.error(e); } this.initPctCalculator();
+if (p.name) document.getElementById('name').value = p.name;
+if (p.age) document.getElementById('age').value = p.age;
+if (p.gender) document.getElementById('gender').value = p.gender;
+if (p.height) document.getElementById('height').value = p.height;
+if (p.weight) document.getElementById('weight').value = p.weight;
+if (p.measureDate) document.getElementById('measureDate').value = p.measureDate;
+if (p.maxes) {
+document.querySelectorAll('[data-ex]').forEach(inp => {
+const ex = inp.dataset.ex;
+if (p.maxes[ex]) {
+inp.value = p.maxes[ex].weight || '';
+const dateInput = document.querySelector(`[data-ex-date="${ex}"]`);
+if (dateInput && p.maxes[ex].date) dateInput.value = p.maxes[ex].date;
+}
+});
+}
+['pullups','pushups','abs','plank'].forEach(k => {
+if (p[k] !== undefined) document.getElementById(k).value = p[k];
+});
+} catch(e) { console.error(e); }
+this.initPctCalculator();
+this._markSaveBtn();
+},
+_markSaveBtn() {
+// 🔧 FIX #5: визуальная индикация несохранённых изменений
+const saveBtn = document.querySelector('[onclick="ProfileApp.save()"]');
+if (!saveBtn) return;
+if (this._dirtyFlag) {
+saveBtn.style.background = 'linear-gradient(135deg, #ff8c00 0%, #b35900 100%)';
+saveBtn.textContent = '💾 СОХРАНИТЬ ПРОФИЛЬ (есть несохранённые изменения)';
+} else {
+saveBtn.style.background = '';
+saveBtn.textContent = '💾 СОХРАНИТЬ ПРОФИЛЬ';
+}
 },
 save() {
-const p = { name: document.getElementById('name').value.trim(), age: parseInt(document.getElementById('age').value) || null, gender: document.getElementById('gender').value, height: parseFloat(document.getElementById('height').value) || null, weight: parseFloat(document.getElementById('weight').value) || null, measureDate: document.getElementById('measureDate').value, maxes: {}, pullups: parseInt(document.getElementById('pullups').value) || null, pushups: parseInt(document.getElementById('pushups').value) || null, abs: parseInt(document.getElementById('abs').value) || null, plank: parseInt(document.getElementById('plank').value) || null, updatedAt: new Date().toISOString() };
+const p = {
+name: document.getElementById('name').value.trim(),
+age: parseInt(document.getElementById('age').value) || null,
+gender: document.getElementById('gender').value,
+height: parseFloat(document.getElementById('height').value) || null,
+weight: parseFloat(document.getElementById('weight').value) || null,
+measureDate: document.getElementById('measureDate').value,
+maxes: {},
+pullups: parseInt(document.getElementById('pullups').value) || null,
+pushups: parseInt(document.getElementById('pushups').value) || null,
+abs: parseInt(document.getElementById('abs').value) || null,
+plank: parseInt(document.getElementById('plank').value) || null,
+updatedAt: new Date().toISOString()
+};
 document.querySelectorAll('[data-ex]').forEach(inp => {
-const ex = inp.dataset.ex; const weight = parseFloat(inp.value); const dateInput = document.querySelector(`[data-ex-date="${ex}"]`);
-if (weight > 0) { p.maxes[ex] = { weight, date: dateInput ? dateInput.value : '' }; ProgressDB.addWeight(this.exerciseNames[ex] || ex, weight); }
+const ex = inp.dataset.ex;
+const weight = parseFloat(inp.value);
+const dateInput = document.querySelector(`[data-ex-date="${ex}"]`);
+if (weight > 0) {
+p.maxes[ex] = { weight, date: dateInput ? dateInput.value : '' };
+ProgressDB.addWeight(this.exerciseNames[ex] || ex, weight);
+}
 });
 if (!p.name) { showToast('❌ Введите имя', true); return; }
-localStorage.setItem(`profile_${getCurrentUser()}`, JSON.stringify(p)); showToast('✅ Профиль сохранён! Веса записаны в прогресс.');
+localStorage.setItem(`profile_${getCurrentUser()}`, JSON.stringify(p));
+this._dirtyFlag = false;
+this._markSaveBtn();
+showToast('✅ Профиль сохранён! Веса записаны в прогресс.');
 },
-reset() { if (confirm('Сбросить все данные профиля?')) { localStorage.removeItem(`profile_${getCurrentUser()}`); location.reload(); } },
-export() { const raw = localStorage.getItem(`profile_${getCurrentUser()}`); if (!raw) { showToast('❌ Профиль пуст', true); return; } const blob = new Blob([raw], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `profile_${getCurrentUser()}_${todayStr()}.json`; a.click(); showToast('📤 Файл экспортирован'); },
+reset() {
+// 🔧 FIX #8: выборочный сброс
+if (confirm('Сбросить ВСЕ данные? (профиль, прогресс, календарь, абонементы, избранное)')) {
+localStorage.removeItem(`profile_${getCurrentUser()}`);
+localStorage.removeItem(`progress_${getCurrentUser()}`);
+localStorage.removeItem(`visits_${getCurrentUser()}`);
+localStorage.removeItem(`subscriptions_${getCurrentUser()}`);
+localStorage.removeItem(`fbb_favorites_${getCurrentUser()}`);
+location.reload();
+} else if (confirm('Сбросить только профиль?')) {
+localStorage.removeItem(`profile_${getCurrentUser()}`);
+location.reload();
+}
+},
+export() {
+// 🔧 FIX #7: полный бэкап всех данных
+const allData = {
+profile: JSON.parse(localStorage.getItem(`profile_${getCurrentUser()}`) || 'null'),
+progress: JSON.parse(localStorage.getItem(`progress_${getCurrentUser()}`) || 'null'),
+visits: JSON.parse(localStorage.getItem(`visits_${getCurrentUser()}`) || '[]'),
+subscriptions: JSON.parse(localStorage.getItem(`subscriptions_${getCurrentUser()}`) || '[]'),
+favorites: JSON.parse(localStorage.getItem(`fbb_favorites_${getCurrentUser()}`) || '[]'),
+exportDate: new Date().toISOString(),
+user: getCurrentUser(),
+version: '2.0'
+};
+const blob = new Blob([JSON.stringify(allData, null, 2)], {type:'application/json'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = `cf_diary_backup_${getCurrentUser()}_${todayStr()}.json`;
+a.click();
+showToast('📤 Полный бэкап экспортирован');
+},
+importData() {
+// 🔧 FIX #7: импорт данных
+const input = document.createElement('input');
+input.type = 'file';
+input.accept = '.json';
+input.onchange = (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (event) => {
+try {
+const data = JSON.parse(event.target.result);
+if (!confirm('⚠️ Это заменит ВСЕ текущие данные. Продолжить?')) return;
+if (data.profile) localStorage.setItem(`profile_${getCurrentUser()}`, JSON.stringify(data.profile));
+if (data.progress) localStorage.setItem(`progress_${getCurrentUser()}`, JSON.stringify(data.progress));
+if (data.visits) localStorage.setItem(`visits_${getCurrentUser()}`, JSON.stringify(data.visits));
+if (data.subscriptions) localStorage.setItem(`subscriptions_${getCurrentUser()}`, JSON.stringify(data.subscriptions));
+if (data.favorites) localStorage.setItem(`fbb_favorites_${getCurrentUser()}`, JSON.stringify(data.favorites));
+showToast('✅ Данные импортированы! Перезагрузка...');
+setTimeout(() => location.reload(), 1500);
+} catch(err) {
+showToast('❌ Ошибка чтения файла', true);
+}
+};
+reader.readAsText(file);
+};
+input.click();
+},
 initPctCalculator() {
-const select = document.getElementById('pctExercise'); const currentVal = select.value; select.innerHTML = '<option value="">— ВЫБЕРИТЕ УПРАЖНЕНИЕ —</option>';
+const select = document.getElementById('pctExercise');
+const currentVal = select.value;
+select.innerHTML = '<option value="">— ВЫБЕРИТЕ УПРАЖНЕНИЕ —</option>';
 document.querySelectorAll('[data-ex]').forEach(inp => {
-const ex = inp.dataset.ex; const weight = parseFloat(inp.value); const option = document.createElement('option');
-option.value = ex; option.textContent = `${this.exerciseNames[ex]} ${weight > 0 ? `(${weight} КГ)` : '(1ПМ НЕ ЗАДАН)'}`;
-if (weight > 0) { option.style.fontWeight = 'bold'; option.style.color = '#fff'; } select.appendChild(option);
-}); if (currentVal) select.value = currentVal;
+const ex = inp.dataset.ex;
+const weight = parseFloat(inp.value);
+const option = document.createElement('option');
+option.value = ex;
+option.textContent = `${this.exerciseNames[ex]} ${weight > 0 ? `(${weight} КГ)` : '(1ПМ НЕ ЗАДАН)'}`;
+if (weight > 0) { option.style.fontWeight = 'bold'; option.style.color = '#fff'; }
+select.appendChild(option);
+});
+if (currentVal) select.value = currentVal;
 }
 };
 function setPct(val) { document.getElementById('pctValue').value = val; calculatePctWeight(); }
 function calculatePctWeight() {
-const exKey = document.getElementById('pctExercise').value; const pct = parseFloat(document.getElementById('pctValue').value); const resultDiv = document.getElementById('pctResult');
+const exKey = document.getElementById('pctExercise').value;
+const pct = parseFloat(document.getElementById('pctValue').value);
+const resultDiv = document.getElementById('pctResult');
 if (!exKey) { resultDiv.style.display = 'none'; document.getElementById('pctOneRM').value = ''; return; }
-const inp = document.querySelector(`[data-ex="${exKey}"]`); const oneRM = parseFloat(inp.value);
+const inp = document.querySelector(`[data-ex="${exKey}"]`);
+const oneRM = parseFloat(inp.value);
 if (!oneRM || oneRM <= 0) { document.getElementById('pctOneRM').value = 'НЕ ЗАДАН'; resultDiv.style.display = 'none'; showToast('⚠️ Укажите 1ПМ', true); return; }
 document.getElementById('pctOneRM').value = oneRM;
-if (pct > 0 && pct <= 100) { document.getElementById('pctWeight').textContent = Math.round((oneRM * (pct / 100)) * 2) / 2; resultDiv.style.display = 'block'; } else { resultDiv.style.display = 'none'; }
+if (pct > 0 && pct <= 100) { document.getElementById('pctWeight').textContent = Math.round((oneRM * (pct / 100)) * 2) / 2; resultDiv.style.display = 'block'; }
+else { resultDiv.style.display = 'none'; }
 }
 document.getElementById('pctExercise').addEventListener('change', calculatePctWeight);
 document.getElementById('pctValue').addEventListener('input', calculatePctWeight);
-document.querySelectorAll('[data-ex]').forEach(inp => { inp.addEventListener('input', () => { ProfileApp.initPctCalculator(); if (document.getElementById('pctExercise').value === inp.dataset.ex) calculatePctWeight(); }); });
+// 🔧 FIX #5: отслеживание изменений в полях 1ПМ
+document.querySelectorAll('[data-ex]').forEach(inp => {
+inp.addEventListener('input', () => {
+ProfileApp._dirtyFlag = true;
+ProfileApp._markSaveBtn();
+ProfileApp.initPctCalculator();
+if (document.getElementById('pctExercise').value === inp.dataset.ex) calculatePctWeight();
+});
+});
 // ==========================================
 // ПРОГРЕСС
+// 🔧 FIX #12: средний 1ПМ по 4 базовым (без фронтального приседа)
 // ==========================================
 const ProgressApp = {
 activeTab: 'overview', activeMetrics: { squat: true, deadlift: true, bench: true, press: true }, strengthChart: null,
@@ -1939,7 +2140,8 @@ toggleMetric(el) { const metric = el.dataset.metric; this.activeMetrics[metric] 
 renderOverview() {
 const raw = localStorage.getItem(`profile_${getCurrentUser()}`); let maxes = { backSquat: 0, frontSquat: 0, deadlift: 0, benchPress: 0, ohp: 0 };
 if (raw) { try { const p = JSON.parse(raw); if (p.maxes) { if (p.maxes.backSquat?.weight) maxes.backSquat = p.maxes.backSquat.weight; if (p.maxes.frontSquat?.weight) maxes.frontSquat = p.maxes.frontSquat.weight; if (p.maxes.deadlift?.weight) maxes.deadlift = p.maxes.deadlift.weight; if (p.maxes.benchPress?.weight) maxes.benchPress = p.maxes.benchPress.weight; if (p.maxes.ohp?.weight) maxes.ohp = p.maxes.ohp.weight; } } catch(e) {} }
-const activeMaxes = [maxes.backSquat, maxes.frontSquat, maxes.deadlift, maxes.benchPress, maxes.ohp].filter(v => v > 0);
+// 🔧 FIX #12: средний 1ПМ только по 4 базовым (без frontSquat)
+const activeMaxes = [maxes.backSquat, maxes.deadlift, maxes.benchPress, maxes.ohp].filter(v => v > 0);
 const avg = activeMaxes.length > 0 ? Math.round(activeMaxes.reduce((a,b)=>a+b,0) / activeMaxes.length) : 0;
 document.getElementById('currentMaxesText').textContent = `* Текущие максимумы: Присед ${maxes.backSquat}кг, Фронтальный ${maxes.frontSquat}кг, Тяга ${maxes.deadlift}кг, Жим ${maxes.benchPress}кг, Жим стоя ${maxes.ohp}кг`;
 const visits = CalendarApp.getVisits(); document.getElementById('progTotalWorkouts').textContent = visits.length;
@@ -2068,97 +2270,83 @@ window.location.href = mailtoLink; showToast('📧 Открыт почтовый
 clear() { document.getElementById('feedbackForm').reset(); showToast('🗑️ Форма очищена'); }
 };
 </script>
-
 <!-- ==========================================
 PWA: УСТАНОВКА + SERVICE WORKER
 ========================================== -->
 <script>
 const PWA = {
-  deferredPrompt: null,
-  isIOS: /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
-  isStandalone: window.matchMedia('(display-mode: standalone)').matches ||
-                window.navigator.standalone === true,
-
-  init() {
-    const btn = document.getElementById('installBtn');
-    if (!btn) return;
-    if (this.isStandalone) { btn.classList.add('hidden'); return; }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      this.deferredPrompt = e;
-      btn.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      this.deferredPrompt = null;
-      btn.classList.add('hidden');
-      showToast('✅ Приложение установлено!');
-    });
-
-    if (this.isIOS) {
-      btn.classList.remove('hidden');
-      const hint = document.getElementById('installHint');
-      if (hint) hint.textContent = 'Инструкция для iPhone';
-    }
-
-    btn.addEventListener('click', () => this.install());
-  },
-
-  async install() {
-    if (this.deferredPrompt) {
-      this.deferredPrompt.prompt();
-      const { outcome } = await this.deferredPrompt.userChoice;
-      if (outcome === 'accepted') showToast('✅ Установка началась');
-      this.deferredPrompt = null;
-      return;
-    }
-    if (this.isIOS) {
-      alert(`Установка на iPhone / iPad:
-
+deferredPrompt: null,
+isIOS: /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+isStandalone: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true,
+init() {
+const btn = document.getElementById('installBtn');
+if (!btn) return;
+if (this.isStandalone) { btn.classList.add('hidden'); return; }
+window.addEventListener('beforeinstallprompt', (e) => {
+e.preventDefault();
+this.deferredPrompt = e;
+btn.classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+this.deferredPrompt = null;
+btn.classList.add('hidden');
+showToast('✅ Приложение установлено!');
+});
+if (this.isIOS) {
+btn.classList.remove('hidden');
+const hint = document.getElementById('installHint');
+if (hint) hint.textContent = 'Инструкция для iPhone';
+}
+btn.addEventListener('click', () => this.install());
+},
+async install() {
+if (this.deferredPrompt) {
+this.deferredPrompt.prompt();
+const { outcome } = await this.deferredPrompt.userChoice;
+if (outcome === 'accepted') showToast('✅ Установка началась');
+this.deferredPrompt = null;
+return;
+}
+if (this.isIOS) {
+alert(`Установка на iPhone / iPad:
 1. Откройте сайт в Safari
 2. Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх)
 3. Выберите «На экран "Домой"»
 4. Нажмите «Добавить»`);
-      return;
-    }
-    if (this.isStandalone) {
-      showToast('✅ Приложение уже установлено');
-      return;
-    }
-    showToast('Откройте меню браузера (⋮) → «Установить приложение»', true);
-  },
-
-  registerSW() {
-    if (!('serviceWorker' in navigator)) return;
-    if (location.protocol !== 'https:' &&
-        location.hostname !== 'localhost' &&
-        location.hostname !== '127.0.0.1') {
-      console.log('ℹ️ Service Worker требует HTTPS');
-      return;
-    }
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => {
-        console.log('✅ SW registered:', reg.scope);
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              const timerRunning = typeof TimerApp !== 'undefined' && TimerApp.running;
-              if (!timerRunning && confirm('🔄 Доступна новая версия дневника. Обновить сейчас?')) {
-                nw.postMessage('SKIP_WAITING');
-                location.reload();
-              }
-            }
-          });
-        });
-      })
-      .catch(err => console.log('❌ SW failed:', err));
-  }
+return;
+}
+if (this.isStandalone) {
+showToast('✅ Приложение уже установлено');
+return;
+}
+showToast('Откройте меню браузера (⋮) → «Установить приложение»', true);
+},
+registerSW() {
+if (!('serviceWorker' in navigator)) return;
+if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+console.log('ℹ️ Service Worker требует HTTPS');
+return;
+}
+navigator.serviceWorker.register('./sw.js')
+.then(reg => {
+console.log('✅ SW registered:', reg.scope);
+reg.addEventListener('updatefound', () => {
+const nw = reg.installing;
+if (!nw) return;
+nw.addEventListener('statechange', () => {
+if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+const timerRunning = typeof TimerApp !== 'undefined' && TimerApp.running;
+if (!timerRunning && confirm('🔄 Доступна новая версия дневника. Обновить сейчас?')) {
+nw.postMessage('SKIP_WAITING');
+location.reload();
+}
+}
+});
+});
+})
+.catch(err => console.log('❌ SW failed:', err));
+}
 };
-
 window.addEventListener('load', () => {
 PWA.init();
 PWA.registerSW();

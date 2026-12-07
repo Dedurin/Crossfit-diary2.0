@@ -1,22 +1,62 @@
 {
   "name": "Дневник CrossFit & FBB",
   "short_name": "CF_Diary",
-  "description": "Персональный дневник тренировок Дедурина А.В.",
+  "description": "Персональный дневник тренировок Дедурина А.В. — WOD, FBB, таймер, 1ПМ, календарь",
   "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#1f1f1f",
-  "orientation": "portrait",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
+  "orientation": "portrait-primary",
+  "lang": "ru-RU",
+  "categories": ["sports", "health", "fitness"],
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Кроссфит WOD",
+      "short_name": "WOD",
+      "description": "Запустить WOD-тренировку",
+      "url": "/index.html#wod",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Таймер",
+      "short_name": "Таймер",
+      "description": "Интервальный таймер",
+      "url": "/index.html#timer",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Календарь",
+      "short_name": "Календарь",
+      "description": "Календарь посещений",
+      "url": "/index.html#calendar",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
